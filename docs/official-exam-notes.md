@@ -11,20 +11,19 @@ Source (not edited): `docs/exams captures/`, 7 screenshots of Word documents tit
 6. **Every question has five options, a to e**, in all 13 questions visible. No true/false.
 7. **Numbering and option labels are messy.** Questions start as `1.`, `1 -`, `1 - `. Options appear as `a)`, `a )`, `c)c)`, `e) e)`, `c)480` (no space), `c )`. Questions can break across pages. The importer needs a tolerant parser and the teacher review step that the mockup already has.
 8. **Locale.** Amounts in `Gs` (guaraníes) and `$`; thousands with dots (`2.000.000`), decimals with comma (`1,02 hectáreas`, `2,5%`) and also with a dot (`0.153153...`). Numbers inside questions are text and must never be parsed or reformatted. Voseo in the mockups and `Gs` suggest Paraguay `(unverified)`.
-9. **"FILA 1"** implies there are other rows (fila 2, ...) of the same exam `(unverified)`: versions with the same questions in another order, or with different values.
+9. **"FILA 1"** is a header with no meaning for the app (human, 2026-12-20): ignore it, it must not leak into questions or options.
 
 ## What this changes in the model (when the slices that need it come)
 - Question and option text: today a string with `$...$` LaTeX. Needs inline underline, bold and italics too. All rendering goes through `src/components/MathText.tsx`, so the change is in one place plus the editor and the importer.
 - Importer: Word equation (OMML) to LaTeX, bold option as answer key, tolerant numbering, a review list with "sin respuesta marcada" and "fórmula a revisar".
 - Seed data should use real questions from these captures (as fixtures for tests) instead of invented ones.
-- An exam with several rows, if confirmed, interacts with the per-student shuffle rule in `CONTEXT.md`.
 
 ## Open questions
 | Question | Owner |
 |---|---|
-| What is a "fila"? Versions of the same exam, or something else? Does the app need to know about it? | Human |
-| Is a "simulacro" (practice exam modeled on the official one) a different thing from a "prueba"? Which word does the UI use for what? | Human |
-| Does one official exam mix subjects (language and mathematics) or is each subject its own exam? | Human |
+| ~~What is a "fila"?~~ Closed 2026-12-20: the name has no meaning for the app. Ignore it. | Human |
+| ~~"simulacro" vs "prueba"~~ Closed 2026-12-20: the UI says "Examen" and the teacher names each one. | Human |
+| ~~Mixed subjects~~ Closed 2026-12-20: the teacher loads whatever questions they want; Subjects are only for order. | Human |
 | Which country and locale (Paraguay?) for currency and number formats | Human |
 | Which marks must question text support: underline, bold, italics, anything else (tables, images)? | Human |
 | Does every official question really have exactly five options? | Human |

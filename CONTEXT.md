@@ -4,9 +4,10 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 
 ## Terms
 - **Subject** (UI: *materia*): a course a teacher runs, e.g. Matemática, in a cohort ("Ingreso 2027"). Students are enrolled per Subject.
-- **Exam** (UI: *prueba*): a timed set of questions in one Subject. Not "simulacro" (mockup sample titles still say it; they are sample data).
+- **Exam** (UI: *examen*): a timed set of questions in one Subject. The teacher gives it its own name when building it ("Examen 1 · 1.er parcial", "Simulacro de julio", anything). There is no separate kind called simulacro or prueba. (Decided by the human 2026-12-20.)
 - **Instance** (UI: *instancia*): the stage an Exam or Question belongs to, e.g. "1.er parcial", "2.º parcial". (unverified: fixed list vs free text)
 - **Topic** (UI: *tema*): a unit of a Subject, e.g. "T4 · Límites". Questions belong to one Topic.
+- **Free content**: a teacher loads any questions they want and builds Exams freely. Subjects only keep things in order; they do not limit what an Exam may contain. (Decided by the human 2026-12-20.)
 - **Question**: multiple choice, options a–e, exactly one correct, optional explanation, math written in LaTeX. Tagged *Teórica* or *Práctica*. (unverified: only this type, always 5 options)
 - **Attempt**: one student's run of one Exam. Has answers, a start time and a status. Not "exam" (the Exam is the thing the teacher runs).
 - **Play**: the teacher action that enables an Exam for the enrolled students. No scheduled dates.
@@ -29,7 +30,7 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - Close: Attempts in progress are submitted as they stand; students who never started get no Attempt ("did not take"). A closed Exam is never reopened; another Exam is created instead.
 - Until Publish, the student sees no result, and the data sent to the student never contains correct answers or explanations (also in the mock).
 - The teacher sees every student's Grade as soon as the Exam is closed, before Publish, to decide when to publish.
-- After Publish, the student sees their Grade, the correct answers and the explanations. A student who did not take the Exam sees "no rendiste esta prueba" and no Grade.
+- After Publish, the student sees their Grade, the correct answers and the explanations. A student who did not take the Exam sees "no rendiste este examen" and no Grade.
 - Question order is shuffled per student when the Exam says so.
 - Level thresholds (unverified, to be configurable): Destacado >= 70 %, En camino 30 % to < 70 %, Necesita apoyo < 30 %.
 - Topics are released to students manually by the teacher; students only see released Topics. Automatic release is a later phase.
@@ -43,7 +44,7 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - No backend exists yet: login, API and users are mocked, with a test-user selector in place of Google.
 
 ## Avoid
-- Don't say "simulacro", say "Exam" (UI: *prueba*).
+- Don't say "prueba" or "simulacro" for the thing, say "Exam" (UI: *examen*). A teacher may put those words in an Exam's name; the product does not.
 - Don't say "exam" for a student's run, say "Attempt".
 - Don't hard-code the product name: the official name is still undecided ("Batata" is only the repo folder, "Entrenador de ingreso" only the mockup brand).
 - Don't say "mobile-only": screens are responsive.
