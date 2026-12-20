@@ -1,0 +1,45 @@
+# CONTEXT
+
+Shared language for this project. Use these terms exactly. UI text is Spanish (voseo, as in the mockups); code and identifiers are English.
+
+## Terms
+- **Subject** (UI: *materia*): a course a teacher runs, e.g. Matemática, in a cohort ("Ingreso 2027"). Students are enrolled per Subject.
+- **Exam** (UI: *prueba*): a timed set of questions in one Subject. Not "simulacro" (mockup sample titles still say it; they are sample data).
+- **Instance** (UI: *instancia*): the stage an Exam or Question belongs to, e.g. "1.er parcial", "2.º parcial". (unverified: fixed list vs free text)
+- **Topic** (UI: *tema*): a unit of a Subject, e.g. "T4 · Límites". Questions belong to one Topic.
+- **Question**: multiple choice, options a–e, exactly one correct, optional explanation, math written in LaTeX. Tagged *Teórica* or *Práctica*. (unverified: only this type, always 5 options)
+- **Attempt**: one student's run of one Exam. Has answers, a start time and a status. Not "exam" (the Exam is the thing the teacher runs).
+- **Play**: the teacher action that enables an Exam for the enrolled students. No scheduled dates.
+- **Room**: students who have entered the Exam screen before Play ("En la sala"). Mock simulates it.
+- **Close**: the teacher action that ends an Exam. Irreversible.
+- **Publish**: the teacher action that makes grades, correct answers and explanations visible to students, for the whole Exam at once.
+- **Grade** (UI: *nota*): percentage of correct answers over the total number of questions.
+- **Level** (UI: *nivel*): Destacado, En camino or Necesita apoyo, from the average Grade over all closed Exams.
+- **Did not take** (UI: *no rindió*): enrolled student with no Attempt in a closed Exam. Excluded from averages.
+
+## Core rules
+- Exams are enabled by Play only; there are no start dates.
+- The timer runs per student from the moment they confirm the start, for the full Exam duration. (revisable: "por ahora")
+- Every answer is saved when chosen. Re-entering resumes the same Attempt; the timer kept running while away; no extra time.
+- When time runs out, the Attempt is submitted automatically with the answers given. The student sees "Se terminó el tiempo" and no Grade.
+- Blank answers count as incorrect. Wrong and blank score the same, no penalty. Submitting is final.
+- Close: Attempts in progress are submitted as they stand; students who never started get no Attempt ("did not take"). A closed Exam is never reopened; another Exam is created instead.
+- Until Publish, the student sees no result, and the data sent to the student never contains correct answers or explanations (also in the mock).
+- After Publish, the student sees their Grade, the correct answers and the explanations.
+- Question order is shuffled per student when the Exam says so.
+- Level thresholds (unverified, to be configurable): Destacado >= 70 %, En camino 30 % to < 70 %, Necesita apoyo < 30 %.
+- Topics are released to students manually by the teacher; students only see released Topics. Automatic release is a later phase.
+- Word import: no Question enters the bank without the teacher validating it.
+
+## Actors and roles
+- **Teacher**: signs in with Google, must be authorized. Picks a Subject among several. Builds the question bank, builds Exams, runs Play/Close/Publish, enrolls students by email, releases Topics, sees standings. Desktop-first screens.
+- **Student**: signs in with Google using the email the teacher enrolled. Sees their Subjects, takes Exams, reviews after Publish. Uses laptop, tablet or phone: responsive, no preferred device.
+- **Not enrolled**: a signed-in email that is neither an authorized teacher nor enrolled. Sees "Tu email todavía no está inscripto".
+- Role comes from the email. One email is never teacher and student at once.
+- No backend exists yet: login, API and users are mocked, with a test-user selector in place of Google.
+
+## Avoid
+- Don't say "simulacro", say "Exam" (UI: *prueba*).
+- Don't say "exam" for a student's run, say "Attempt".
+- Don't hard-code the product name: the official name is still undecided ("Batata" is only the repo folder, "Entrenador de ingreso" only the mockup brand).
+- Don't say "mobile-only": screens are responsive.
