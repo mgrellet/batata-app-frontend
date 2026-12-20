@@ -107,3 +107,42 @@ describe('reload', () => {
     expect(await screen.findByText(/hola, camila/i)).toBeInTheDocument()
   })
 })
+
+describe('reset the demo data', () => {
+  const closeTheLiveExam = async () => {
+    await api.signIn('jose.m@example.com')
+    await api.closeExam('mat-examen-1')
+    await api.signOut()
+  }
+  const status = async () => {
+    await api.signIn('jose.m@example.com')
+    const exams = await api.listExams('matematica')
+    await api.signOut()
+    return exams.find((e) => e.id === 'mat-examen-1')!.status
+  }
+
+  it('goes back to the sample data after confirming', async () => {
+    await closeTheLiveExam()
+    expect(await status()).toBe('closed')
+
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(await screen.findByRole('button', { name: /reiniciar datos de ejemplo/i }))
+    expect(screen.getByText(/se borra todo lo que cargaste/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /sí, reiniciar/i }))
+
+    expect(await status()).toBe('live')
+  })
+
+  it('keeps everything when the teacher changes their mind', async () => {
+    await closeTheLiveExam()
+    const user = userEvent.setup()
+    renderApp()
+    await user.click(await screen.findByRole('button', { name: /reiniciar datos de ejemplo/i }))
+    await user.click(screen.getByRole('button', { name: /cancelar/i }))
+
+    expect(screen.queryByText(/se borra todo lo que cargaste/i)).not.toBeInTheDocument()
+    expect(await status()).toBe('closed')
+  })
+})
+

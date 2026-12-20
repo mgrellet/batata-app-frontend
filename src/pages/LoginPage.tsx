@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
-import { testAccounts } from '@/api'
+import { resetDemoData, testAccounts } from '@/api'
 import { Button } from '@/components/ui/button'
 import { productName } from '@/config'
 import { roleHome, useSession } from '@/session-context'
@@ -10,6 +10,7 @@ const roleLabel = { teacher: 'docente', student: 'alumno', none: 'sin inscribir'
 export default function LoginPage() {
   const { session, loading, signIn } = useSession()
   const [picking, setPicking] = useState(false)
+  const [confirmingReset, setConfirmingReset] = useState(false)
 
   if (loading) return null
   if (session) return <Navigate to={roleHome[session.role]} replace />
@@ -45,6 +46,33 @@ export default function LoginPage() {
             </ul>
           </div>
         )}
+        <div className="mt-6 border-t pt-4 text-sm">
+          {confirmingReset ? (
+            <>
+              <p className="text-muted-foreground">
+                Se borra todo lo que cargaste (preguntas, exámenes, intentos) y vuelven los datos de ejemplo.
+              </p>
+              <div className="mt-3 flex justify-center gap-3">
+                <Button variant="outline" onClick={() => setConfirmingReset(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    resetDemoData()
+                    setConfirmingReset(false)
+                  }}
+                >
+                  Sí, reiniciar
+                </Button>
+              </div>
+            </>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={() => setConfirmingReset(true)}>
+              Reiniciar datos de ejemplo
+            </Button>
+          )}
+        </div>
       </section>
     </main>
   )
