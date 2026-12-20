@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SigmaIcon, XIcon } from 'lucide-react'
 import { parseRich, serializeRich, type Rich } from '@/components/richText'
 
@@ -49,7 +49,8 @@ function FormulaField({
   useEffect(() => {
     onChangeRef.current = onChange
   })
-  useEffect(() => {
+  // Layout effect: the field is wired as soon as it exists, so an early edit is never lost.
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     el.mathVirtualKeyboardPolicy = 'auto'
@@ -57,7 +58,8 @@ function FormulaField({
     el.addEventListener('input', handler)
     return () => el.removeEventListener('input', handler)
   }, [])
-  useEffect(() => {
+  // Layout effect: the field must already hold its formula when it first appears on the page.
+  useLayoutEffect(() => {
     const el = ref.current
     if (el && el.value !== latex) el.value = latex
   }, [latex])

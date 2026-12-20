@@ -90,6 +90,42 @@ describe('RichField', () => {
     expect(mathFields()[0].value).toBe('\\sqrt{x}')
   })
 
+  it('never puts a math-field on the page before it has its formula', async () => {
+    const valuesWhenInserted: string[] = []
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement && node.tagName === 'MATH-FIELD') {
+            valuesWhenInserted.push((node as HTMLElement & { value: string }).value)
+          }
+        })
+      }
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    render(<Harness initial="$\sqrt{x}$" />)
+    await waitFor(() => expect(mathFields()).toHaveLength(1))
+    await new Promise((resolve) => setTimeout(resolve, 20)) // let the observer report
+    observer.disconnect()
+    expect(valuesWhenInserted).toEqual(['\\sqrt{x}'])
+  })
+
+  it('listens to a math-field from the moment it is on the page', async () => {
+    const onValue = vi.fn()
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (node instanceof HTMLElement && node.tagName === 'MATH-FIELD') editFormula(node as never, 'x^2')
+        })
+      }
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    render(<Harness initial="a $x$ b" onValue={onValue} />)
+    await waitFor(() => expect(mathFields()).toHaveLength(1))
+    await new Promise((resolve) => setTimeout(resolve, 20)) // let the observer run
+    observer.disconnect()
+    expect(onValue).toHaveBeenLastCalledWith('a $x^2$ b')
+  })
+
   it('calls onChange with the full string when typing in a text segment', async () => {
     const onValue = vi.fn()
     render(<Harness initial="a $x$ b" onValue={onValue} />)
