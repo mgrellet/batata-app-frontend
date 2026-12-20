@@ -17,7 +17,7 @@ interface Loaded {
 function Message({ title, body }: { title: string; body: string }) {
   return (
     <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-      <section className="w-full rounded-3xl border bg-card p-6 text-center shadow-sm">
+      <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mt-3 text-muted-foreground">{body}</p>
         <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>
@@ -33,6 +33,7 @@ export default function ExamPage() {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [denied, setDenied] = useState(false)
   const [starting, setStarting] = useState(false)
+  const [closedByTeacher, setClosedByTeacher] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -71,6 +72,28 @@ export default function ExamPage() {
       .catch(() => setDenied(true))
   }, [examId, setAttempt])
 
+  // The teacher may close the exam while the student answers: look at the attempt again.
+  const checkAttempt = useCallback(() => {
+    api
+      .getAttempt(examId)
+      .then((attempt) => {
+        if (!attempt || attempt.status === 'in-progress') return
+        if (attempt.status === 'submitted') setClosedByTeacher(true)
+        setAttempt(attempt)
+      })
+      .catch(() => {}) // keep the exam on screen; the next tick tries again
+  }, [examId, setAttempt])
+
+  const onClosed = useCallback(
+    (attempt: AttemptView) => {
+      setClosedByTeacher(true)
+      setAttempt(attempt)
+    },
+    [setAttempt],
+  )
+
+  usePolling(checkAttempt, POLL_MS, loaded?.attempt?.status === 'in-progress')
+
   // Waiting for the teacher's Play: ask again until the exam is live.
   usePolling(refreshExam, POLL_MS, loaded !== null && !loaded.attempt && loaded.exam.status === 'ready')
 
@@ -94,9 +117,9 @@ export default function ExamPage() {
   const { exam, attempt } = loaded
   if (exam.status === 'published') return <Navigate to={`/alumno/prueba/${examId}/nota`} replace />
   if (attempt?.status === 'in-progress') {
-    return <TakeExam exam={exam} attempt={attempt} onChange={setAttempt} onExpire={refreshAttempt} />
+    return <TakeExam exam={exam} attempt={attempt} onChange={setAttempt} onExpire={refreshAttempt} onClosed={onClosed} />
   }
-  if (attempt) return <ClosedScreen status={attempt.status} />
+  if (attempt) return <ClosedScreen status={attempt.status} closedByTeacher={closedByTeacher} />
   if (exam.status === 'closed') {
     return <Message title="Esta prueba ya terminó" body="Tu docente la cerró. Consultale por tu resultado." />
   }

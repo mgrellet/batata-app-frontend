@@ -13,12 +13,23 @@ const copy: Record<Exclude<AttemptStatus, 'in-progress'>, { title: string; body:
   },
 }
 
-export function ClosedScreen({ status }: { status: Exclude<AttemptStatus, 'in-progress'> }) {
+export function ClosedScreen({
+  status,
+  closedByTeacher = false,
+}: {
+  status: Exclude<AttemptStatus, 'in-progress'>
+  closedByTeacher?: boolean
+}) {
   return (
     <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-      <section className="w-full rounded-3xl border bg-card p-6 text-center shadow-sm">
+      <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
         <h1 className="text-2xl font-bold">{copy[status].title}</h1>
         <p className="mt-3 text-muted-foreground">{copy[status].body}</p>
+        {closedByTeacher && (
+          <p role="status" className="mt-3 font-semibold">
+            Tu docente cerró la prueba. Enviamos tus respuestas hasta ese momento.
+          </p>
+        )}
         <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>
           Volver a mis materias
         </Link>

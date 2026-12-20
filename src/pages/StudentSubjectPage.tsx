@@ -49,7 +49,7 @@ export default function StudentSubjectPage() {
         <>
           <h1 className="mt-4 text-3xl font-bold">{state.subjectName}</h1>
           {state.liveExam ? (
-            <section className="mt-6 rounded-2xl border bg-card p-4">
+            <section className="mt-6 rounded-[1.5rem] border bg-card p-4">
               <p className="text-xl font-bold">{state.liveExam.title}</p>
               <p className="text-muted-foreground">
                 {plural(state.liveExam.questionCount, 'pregunta', 'preguntas')} · {plural(state.liveExam.durationMinutes, 'minuto', 'minutos')}
@@ -71,7 +71,7 @@ export default function StudentSubjectPage() {
                 {state.published.map((exam) => (
                   <li
                     key={exam.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border bg-card p-4"
                   >
                     <p className="text-lg font-bold">{exam.title}</p>
                     <Link

@@ -47,11 +47,11 @@ export default function StudentHomePage() {
       <h2 className="mt-6 mb-3 font-semibold text-muted-foreground">Tus materias</h2>
       <ul className="flex flex-col gap-3">
         {subjects?.map((subject) => (
-          <li key={subject.id} className="rounded-2xl border bg-card p-4">
+          <li key={subject.id} className="rounded-[1.5rem] border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <p className="text-xl font-bold">{subject.name}</p>
               {subject.hasLiveExam ? (
-                <Badge className="bg-green-100 text-green-800">Examen en vivo</Badge>
+                <Badge variant="success">Examen en vivo</Badge>
               ) : (
                 <Badge variant="secondary">En espera</Badge>
               )}

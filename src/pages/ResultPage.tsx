@@ -71,7 +71,7 @@ export default function ResultPage() {
   if (state.kind === 'message') {
     return (
       <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-        <section className="w-full rounded-3xl border bg-card p-6 text-center shadow-sm">
+        <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
           <h1 className="text-2xl font-bold">{state.title}</h1>
           <p className="mt-3 text-muted-foreground">{state.body}</p>
           <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>
@@ -103,7 +103,7 @@ export default function ResultPage() {
         Volver a la materia
       </Link>
 
-      <section className="rounded-3xl border bg-card p-6 text-center">
+      <section className="rounded-[1.5rem] border bg-card p-6 text-center">
         <h1 className="text-xl font-bold">Tu nota</h1>
         <p className="text-sm text-muted-foreground">{exam.title}</p>
         <p className="mt-2 text-5xl font-bold tabular-nums">{result.score} %</p>
@@ -112,7 +112,7 @@ export default function ResultPage() {
         </p>
       </section>
 
-      <p className="rounded-2xl bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
+      <p className="rounded-[1rem] bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
         Podés ver las correctas porque tu docente publicó la nota
       </p>
 
@@ -131,12 +131,12 @@ export default function ResultPage() {
       </div>
 
       {!current ? (
-        <p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">
+        <p className="rounded-[1.5rem] border bg-card p-6 text-center text-muted-foreground">
           No hay preguntas en esta categoría.
         </p>
       ) : (
         <>
-          <section className="rounded-2xl border bg-card p-4">
+          <section className="rounded-[1.5rem] border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-bold">
                 Pregunta {current.number} de {result.total}
@@ -157,7 +157,7 @@ export default function ResultPage() {
                 <li
                   key={option.id}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl border-2 bg-card p-3',
+                    'flex items-center gap-3 rounded-[1rem] border-2 bg-card p-3',
                     isRight && 'border-green-700 bg-green-50',
                     isChosen && !isRight && 'border-red-700 bg-red-50',
                   )}
@@ -174,15 +174,15 @@ export default function ResultPage() {
                   </span>
                   <MathText text={option.text} className="flex-1" />
                   {isChosen && (
-                    <Badge className={isRight ? 'bg-green-700 text-white' : 'bg-red-700 text-white'}>Tu respuesta</Badge>
+                    <Badge variant={isRight ? 'success' : 'danger'}>Tu respuesta</Badge>
                   )}
-                  {isRight && <Badge className="bg-green-700 text-white">Correcta</Badge>}
+                  {isRight && <Badge variant="success">Correcta</Badge>}
                 </li>
               )
             })}
           </ul>
 
-          <p className="rounded-2xl bg-amber-100 p-4 text-amber-900">
+          <p className="rounded-[1rem] bg-amber-100 p-4 text-amber-900">
             <strong>Explicación. </strong>
             <MathText text={current.item.explanation} />
           </p>

@@ -14,7 +14,7 @@ export function ConfirmStart({
 }) {
   return (
     <main className="mx-auto flex min-h-svh max-w-lg flex-col justify-center gap-4 p-4">
-      <section className="rounded-3xl border bg-card p-6 shadow-sm">
+      <section className="rounded-[1.5rem] border bg-card p-6">
         <h1 className="text-2xl font-bold">Confirmar inicio</h1>
         <p className="mt-1 text-muted-foreground">{exam.title}</p>
         <ul className="mt-4 list-disc space-y-1 pl-5">

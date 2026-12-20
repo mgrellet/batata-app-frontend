@@ -5,7 +5,7 @@ import { api, type LiveBoard, type RosterStatus } from '@/api'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { plural } from '@/lib/plural'
-import { cn } from '@/lib/utils'
+import type { ComponentProps } from 'react'
 import { usePolling } from '@/usePolling'
 
 const POLL_MS = 3000
@@ -18,12 +18,12 @@ const rosterLabel: Record<RosterStatus, string> = {
   'did-not-take': 'No rindió',
 }
 
-const rosterTone: Record<RosterStatus, string> = {
-  'not-entered': 'bg-secondary text-secondary-foreground',
-  'in-room': 'bg-green-100 text-green-800',
-  'in-progress': 'bg-blue-100 text-blue-800',
-  submitted: 'bg-emerald-100 text-emerald-900',
-  'did-not-take': 'bg-red-100 text-red-800',
+const rosterTone: Record<RosterStatus, ComponentProps<typeof Badge>['variant']> = {
+  'not-entered': 'secondary',
+  'in-room': 'success',
+  'in-progress': 'info',
+  submitted: 'success',
+  'did-not-take': 'danger',
 }
 
 const initials = (name: string) =>
@@ -82,7 +82,7 @@ export default function LiveExamPage() {
 
   if (denied) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
+      <main className="max-w-4xl p-2">
         <h1 className="text-2xl font-bold">No tenés acceso a esta prueba</h1>
         <Link to="/docente" className={buttonVariants({ variant: 'ghost', className: 'mt-4' })}>
           Volver a mis materias
@@ -96,7 +96,7 @@ export default function LiveExamPage() {
   const inRoom = students.filter((s) => s.status !== 'not-entered' && s.status !== 'did-not-take').length
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
+    <main className="max-w-5xl p-2">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold">{exam.title}</h1>
@@ -113,7 +113,7 @@ export default function LiveExamPage() {
       </header>
 
       <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.2fr]">
-        <section className="flex flex-col items-center gap-3 self-start rounded-3xl border bg-card p-6 text-center">
+        <section className="flex flex-col items-center gap-3 self-start rounded-[1.5rem] border bg-card p-6 text-center">
           {exam.status === 'ready' && (
             <>
               <Badge variant="secondary">Listo para iniciar</Badge>
@@ -132,10 +132,10 @@ export default function LiveExamPage() {
           )}
           {exam.status === 'live' && (
             <>
-              <Badge className="bg-green-100 text-green-800">Examen en vivo</Badge>
+              <Badge variant="success">Examen en vivo</Badge>
               <p className="text-muted-foreground">Los alumnos ya pueden rendir.</p>
               {confirmingClose ? (
-                <div className="w-full rounded-2xl bg-muted p-4 text-left" role="group" aria-label="Confirmar cierre">
+                <div className="w-full rounded-[1rem] bg-muted p-4 text-left" role="group" aria-label="Confirmar cierre">
                   <p className="font-semibold">¿Cerrar el examen?</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Los alumnos que estén rindiendo envían sus respuestas como están. Quienes no empezaron
@@ -164,7 +164,7 @@ export default function LiveExamPage() {
                 La prueba terminó y ya no se puede volver a abrir. Las notas las publicás vos.
               </p>
               {confirmingPublish ? (
-                <div className="w-full rounded-2xl bg-muted p-4 text-left" role="group" aria-label="Confirmar publicación">
+                <div className="w-full rounded-[1rem] bg-muted p-4 text-left" role="group" aria-label="Confirmar publicación">
                   <p className="font-semibold">¿Publicar las notas?</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Los alumnos van a ver su nota, las respuestas correctas y las explicaciones. No se puede deshacer.
@@ -185,13 +185,13 @@ export default function LiveExamPage() {
           )}
           {exam.status === 'published' && (
             <>
-              <Badge className="bg-primary/10 text-primary">Notas publicadas</Badge>
+              <Badge variant="info">Notas publicadas</Badge>
               <p className="text-muted-foreground">Los alumnos ya pueden ver su nota y la revisión.</p>
             </>
           )}
           {(exam.status === 'ready' || exam.status === 'live') && (
             <div className="flex flex-wrap justify-center gap-2">
-              <Badge className="bg-green-100 text-green-800">{inRoom} en la sala</Badge>
+              <Badge variant="success">{inRoom} en la sala</Badge>
               <Badge variant="secondary">{students.length} inscriptos</Badge>
             </div>
           )}
@@ -202,7 +202,7 @@ export default function LiveExamPage() {
           )}
         </section>
 
-        <section className="rounded-3xl border bg-card p-6">
+        <section className="rounded-[1.5rem] border bg-card p-6">
           <h2 className="text-xl font-bold">Alumnos</h2>
           <ul className="mt-3 divide-y">
             {students.map((student) => (
@@ -217,7 +217,7 @@ export default function LiveExamPage() {
                 {student.score !== null && (
                   <span className="font-semibold tabular-nums">{student.score} %</span>
                 )}
-                <Badge className={cn(rosterTone[student.status])}>{rosterLabel[student.status]}</Badge>
+                <Badge variant={rosterTone[student.status]}>{rosterLabel[student.status]}</Badge>
               </li>
             ))}
           </ul>

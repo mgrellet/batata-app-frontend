@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { api, type Subject } from '@/api'
 import { Link } from 'react-router'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { useSession } from '@/session-context'
 
 export default function TeacherSubjectsPage() {
-  const { session, signOut } = useSession()
+  const { session } = useSession()
   const [subjects, setSubjects] = useState<Subject[] | null>(null)
 
   useEffect(() => {
@@ -15,21 +15,16 @@ export default function TeacherSubjectsPage() {
   const firstName = session?.name.split(' ')[0]
 
   return (
-    <main className="mx-auto max-w-4xl p-6">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">Elegí una materia</h1>
-          <p className="text-muted-foreground">
-            Hola, {firstName}. Podés cambiar de materia desde cualquier pantalla.
-          </p>
-        </div>
-        <Button variant="ghost" onClick={signOut}>
-          Salir
-        </Button>
+    <main className="max-w-4xl p-2">
+      <header>
+        <h1 className="text-3xl font-bold">Elegí una materia</h1>
+        <p className="text-muted-foreground">
+          Hola, {firstName}. Podés cambiar de materia desde cualquier pantalla.
+        </p>
       </header>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects?.map((subject) => (
-          <li key={subject.id} className="rounded-2xl border bg-card p-5">
+          <li key={subject.id} className="rounded-[1.5rem] border bg-card p-5">
             <p className="text-xl font-bold">{subject.name}</p>
             <Link
               to={`/docente/materia/${subject.id}`}

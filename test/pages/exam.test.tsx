@@ -6,6 +6,7 @@ import { api } from '@/api'
 import App from '@/App'
 
 const SANTIAGO = 'santiago.paz@example.com'
+const TEACHER = 'jose.m@example.com'
 const MATEO = 'mateo.benitez@example.com'
 const MATH_EXAM = 'mat-prueba-1'
 const MINUTE = 60_000
@@ -204,5 +205,66 @@ describe('time running out', () => {
     renderAt(`/alumno/prueba/${MATH_EXAM}`)
     expect(await screen.findByRole('heading', { name: /se terminó el tiempo/i })).toBeInTheDocument()
     expect(screen.queryAllByRole('radio')).toHaveLength(0)
+  })
+})
+
+describe('the teacher closes the exam while the student answers', () => {
+  const NOTICE = /tu docente cerró la prueba/i
+
+  it('takes the student out of the exam on its own and says the answers were sent', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    vi.setSystemTime(T0)
+    await api.signIn(SANTIAGO)
+    await api.startAttempt(MATH_EXAM)
+    const first = (await api.getAttempt(MATH_EXAM))!.questions[0]
+    await api.saveAnswer(MATH_EXAM, first.id, first.options[0].id)
+    renderAt(`/alumno/prueba/${MATH_EXAM}`)
+    await screen.findByText(/pregunta 2 de 6/i)
+
+    await api.signIn(TEACHER)
+    await api.closeExam(MATH_EXAM)
+    await api.signIn(SANTIAGO)
+    await vi.advanceTimersByTimeAsync(3000)
+
+    expect(await screen.findByRole('heading', { name: /examen enviado/i })).toBeInTheDocument()
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+  })
+
+  it('warns instead of switching silently when a save finds the exam closed', async () => {
+    await api.signIn(SANTIAGO)
+    renderAt(`/alumno/prueba/${MATH_EXAM}`)
+    const user = await startExamFromTheScreen()
+    await api.signIn(TEACHER)
+    await api.closeExam(MATH_EXAM)
+    await api.signIn(SANTIAGO)
+
+    await user.click(screen.getAllByRole('radio')[0])
+    expect(await screen.findByRole('heading', { name: /examen enviado/i })).toBeInTheDocument()
+    expect(screen.getByText(NOTICE)).toBeInTheDocument()
+  })
+
+  it('does not show the notice when the student sends the exam themself', async () => {
+    await api.signIn(SANTIAGO)
+    renderAt(`/alumno/prueba/${MATH_EXAM}`)
+    const user = await startExamFromTheScreen()
+    await user.click(screen.getByRole('button', { name: /finalizar y enviar/i }))
+    await user.click(await screen.findByRole('button', { name: /enviar ahora/i }))
+    expect(await screen.findByRole('heading', { name: /examen enviado/i })).toBeInTheDocument()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+  })
+})
+
+describe('question navigator', () => {
+  it('jumps to a question from the numbered grid and shows which ones are answered', async () => {
+    const user = userEvent.setup()
+    await api.signIn(SANTIAGO)
+    await api.startAttempt(MATH_EXAM)
+    renderAt(`/alumno/prueba/${MATH_EXAM}`)
+
+    expect(await screen.findByRole('heading', { name: /pregunta 1 de 6/i })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ir a la pregunta 3' }))
+    expect(screen.getByRole('heading', { name: /pregunta 3 de 6/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ir a la pregunta 3' })).toHaveAttribute('aria-current', 'step')
   })
 })
