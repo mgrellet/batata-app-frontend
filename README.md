@@ -18,6 +18,10 @@ bash .agents/verify.sh       # lint + types + tests; the exit code decides
 npm run build                # type-check and production build
 ```
 
+### Screenshots for design review
+
+`npm run e2e` (needs the dev server on port 5173 and Chrome installed) walks the main teacher and student screens at 1280 px and 390 px and saves pictures to `e2e-screens/` (git-ignored). It is for looking, not for asserting behavior; behavior is covered by `npm test`.
+
 ## Architecture
 - React 19, TypeScript, Vite, Tailwind 4, shadcn components (`src/components/ui`), React Router.
 - `src/api/`: the only source of data for screens. `types.ts` is the contract, `local/` is the mock (seed data + `localStorage`). Swap the implementation in `src/api/index.ts`.

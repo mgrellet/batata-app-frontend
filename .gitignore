@@ -25,3 +25,11 @@ dist-ssr
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Playwright
+test-results/
+playwright-report/
+e2e-screens/
+
+# Local notes (never committed)
+commits.txt
