@@ -22,7 +22,7 @@ Docs language: English (project docs; code and identifiers stay in English)
 - Ask the human before: architecture or stack changes, destructive migrations, security-sensitive changes, scope changes.
 - Subagents only for: exploration, parallel work on disjoint files, independent review of risky changes, context relief.
 - Language: talk to the human in the language they write in (Spanish in, Spanish out; English in, English out), including questions, summaries and reports. Project docs use the Docs language above.
-- Commits follow Conventional Commits: `type(scope): subject`, imperative, lowercase, no final period, subject up to 72 chars. Types: feat, fix, docs, test, refactor, chore, build, ci. A breaking change adds `!` after the type. One logical change per commit.
+- Commits follow Conventional Commits: `type(scope): subject`, imperative, lowercase, no final period, subject up to 72 chars. Types: feat, fix, docs, style, test, refactor, perf, chore, build, ci, revert. Git hooks (husky) enforce this: pre-commit runs ESLint on staged files, commit-msg runs commitlint, pre-push checks the branch name and runs the gate. A breaking change adds `!` after the type. One logical change per commit.
 - Concise replies. End every turn with a status: Working | Checking | Ready | Needs your decision.
 
 ## Known baseline (legacy)

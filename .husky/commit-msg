@@ -1,0 +1,2 @@
+# Validate the commit message (Conventional Commits)
+npx --no -- commitlint --edit "$1"
