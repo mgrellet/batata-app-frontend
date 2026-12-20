@@ -213,14 +213,15 @@ export function RichField({
   })
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <div className="flex w-full flex-wrap items-center gap-2">{row}</div>
+    <div className="flex w-full flex-wrap items-center gap-2">
+      {row}
       <button
         type="button"
         aria-label={`Insertar fórmula en ${label}`}
+        title="Insertar fórmula"
         disabled={disabled}
         onClick={insertFormula}
-        className="inline-flex items-center gap-1 rounded-lg border border-input bg-card px-3 py-1 text-sm font-medium hover:bg-muted/40 disabled:opacity-60"
+        className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-input bg-card px-3 py-1 text-sm font-medium hover:bg-muted/40 disabled:opacity-60"
       >
         <SigmaIcon className="size-4" />
         Fórmula

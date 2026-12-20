@@ -9,7 +9,18 @@ There is no backend yet: sign-in, API calls and users are mocked in the browser 
 npm install
 npm run dev        # http://localhost:5173
 ```
-On the login screen press "Continuar con Google" and pick a test account: a teacher (José M.), students (Santiago Paz, Camila Rojas, Mateo Benítez) or an email that is not enrolled (Valeria Gómez). Clear the site's `localStorage` to sign out of everything.
+On the login screen press "Continuar con Google" and pick a test account: a teacher (José M.), students (Santiago Paz, Camila Rojas, Mateo Benítez) or an email that is not enrolled (Valeria Gómez). To go back to the sample data, press "Reiniciar datos de ejemplo" on the login screen (it asks first). The mock keeps everything in this browser's `localStorage`, so use two browsers (or one normal and one private window) to be the teacher and a student at the same time.
+
+### Demo walkthrough
+Accounts: teacher José M. (Matemática, Física, Química, Biología, Comunicación) and teacher Lucía R. (Geografía); students Santiago Paz, Camila Rojas (Matemática and Física) and Mateo Benítez (Matemática only); Valeria Gómez is not enrolled.
+
+1. **Teacher, build a bank.** José → Matemática → "Banco de preguntas" → "Nueva pregunta". Write a statement, press "Fórmula" to add a formula visually, choose two to five options, mark the correct one, "Guardar y validar".
+2. **Teacher, build an exam.** Back in the subject → "Armar examen": name, duration, quantity, pick validated questions, "Dejar listo para iniciar".
+3. **Student, wait.** In the other browser, Santiago → Matemática. The sample exam "Examen 1 · 1.er parcial" is already live; a ready exam shows a waiting screen until the teacher presses Play.
+4. **Teacher, run it live.** Open the exam: press the big play button ("Iniciar examen") if it is ready, watch students enter the room and answer, press "Cerrar examen" (or wait until every enrolled student finishes: it closes by itself).
+5. **Student, take it.** Confirm the start, answer with the question grid, flag, "Finalizar y enviar". If the teacher closes meanwhile, the student is told.
+6. **Teacher, publish.** "Publicar notas" (irreversible, asks first).
+7. **Student, review.** "Ver mi nota": grade and the review with correct answers and explanations.
 
 ## Tests
 ```bash
