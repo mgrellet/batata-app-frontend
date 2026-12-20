@@ -6,9 +6,9 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - **Subject** (UI: *materia*): a course a teacher runs, e.g. Matemática, in a cohort ("Ingreso 2027"). Students are enrolled per Subject.
 - **Exam** (UI: *examen*): a timed set of questions in one Subject. The teacher gives it its own name when building it ("Examen 1 · 1.er parcial", "Simulacro de julio", anything). There is no separate kind called simulacro or prueba. (Decided by the human 2026-12-20.)
 - **Instance** (UI: *instancia*): the stage an Exam or Question belongs to, e.g. "1.er parcial", "2.º parcial". (unverified: fixed list vs free text)
-- **Topic** (UI: *tema*): a unit of a Subject, e.g. "T4 · Límites". Questions belong to one Topic.
+- **Topic** (UI: *tema*): a unit of a Subject, e.g. "T4 · Límites". Questions belong to one Topic. Free text typed by the teacher; the editor only suggests topics the subject already has. Same for Instance.
 - **Free content**: a teacher loads any questions they want and builds Exams freely. Subjects only keep things in order; they do not limit what an Exam may contain. (Decided by the human 2026-12-20.)
-- **Question**: multiple choice, options a–e, exactly one correct, optional explanation, math written in LaTeX. Tagged *Teórica* or *Práctica*. (unverified: only this type, always 5 options)
+- **Question**: multiple choice, between 2 and 5 options (a–e), exactly one correct, optional explanation, math stored as LaTeX between `$…$` (the teacher edits it visually, never as code). Tagged *Teórica* or *Práctica*. (unverified: only this type) Decided by the human 2026-12-20: the number of options is dynamic (2 for true/false).
 - **Attempt**: one student's run of one Exam. Has answers, a start time and a status. Not "exam" (the Exam is the thing the teacher runs).
 - **Play**: the teacher action that enables an Exam for the enrolled students. No scheduled dates.
 - **Room**: students who have entered the Exam screen before Play ("En la sala"). Mock simulates it.

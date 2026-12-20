@@ -22,6 +22,9 @@ const SESSION_KEY = 'app:v1:session'
 const ATTEMPTS_KEY = 'app:v1:attempts'
 const EXAM_STATUS_KEY = 'app:v1:exam-status'
 const ROOM_KEY = 'app:v1:room'
+/** A question has at least this many options; the ids a to e also cap it at five. */
+const MIN_OPTIONS = 2
+
 const BANK_KEY = 'app:v1:bank'
 const EXAMS_KEY = 'app:v1:exams'
 const MINUTE = 60_000
@@ -284,12 +287,12 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
     }
   }
 
-  const isValidInput = (subjectId: string, input: BankQuestionInput) =>
+  const isValidInput = (input: BankQuestionInput) =>
     input.text.trim() !== '' &&
-    (seed.catalogs[subjectId]?.topics.includes(input.topic) ?? false) &&
-    (seed.catalogs[subjectId]?.instances.includes(input.instance) ?? false) &&
+    input.topic.trim() !== '' &&
+    input.instance.trim() !== '' &&
     (input.kind === 'theory' || input.kind === 'practice') &&
-    input.options.length === 5 &&
+    input.options.length >= MIN_OPTIONS &&
     input.options.every((o, i) => o.id === 'abcde'[i] && o.text.trim() !== '') &&
     input.options.some((o) => o.id === input.correct)
 
@@ -525,7 +528,12 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
     async getBankCatalog(subjectId) {
       requireTeacherOf(subjectId)
       const catalog = seed.catalogs[subjectId] ?? { topics: [], instances: ['1.er parcial', '2.º parcial'] }
-      const result: BankCatalog = { topics: [...catalog.topics], instances: [...catalog.instances] }
+      const used = bankOf(subjectId)
+      // Suggestions only: the teacher may write any topic or instance.
+      const result: BankCatalog = {
+        topics: [...new Set([...catalog.topics, ...used.map((q) => q.topic)])],
+        instances: [...new Set([...catalog.instances, ...used.map((q) => q.instance)])],
+      }
       return result
     },
 
@@ -546,7 +554,7 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       const current = questionId ? bankOf(subjectId).find((q) => q.id === questionId) : undefined
       if (questionId && !current) throw new Error('question-not-found')
       if (current && toBankQuestion(current).locked) throw new Error('question-locked')
-      if (!isValidInput(subjectId, input)) throw new Error('invalid-question')
+      if (!isValidInput(input)) throw new Error('invalid-question')
 
       const stored = readStoredBank()
       const taken = Object.values(stored)

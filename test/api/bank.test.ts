@@ -89,7 +89,11 @@ describe('creating a question', () => {
 
   it.each([
     ['an empty statement', valid({ text: '   ' })],
-    ['four options', valid({ options: valid().options.slice(0, 4) })],
+    ['a single option', valid({ options: valid().options.slice(0, 1), correct: 'a' })],
+    ['six options', valid({ options: [...valid().options, { id: 'f', text: 'Otra' }] })],
+    ['options that skip a letter', valid({ options: [valid().options[0], { id: 'c', text: 'x' }] })],
+    ['an empty topic', valid({ topic: '  ' })],
+    ['an empty instance', valid({ instance: '' })],
     ['a blank option', valid({ options: valid().options.map((o) => (o.id === 'c' ? { ...o, text: ' ' } : o)) })],
     ['a correct option that is not one of them', valid({ correct: 'z' })],
   ])('refuses %s', async (_name, input) => {
@@ -160,17 +164,42 @@ describe('invariants', () => {
   })
 })
 
-describe('topic and instance come from the catalog of the subject', () => {
-  it('refuses a topic that is not in the catalog', async () => {
-    await expect((await as(JOSE)).saveBankQuestion('matematica', valid({ topic: 'T9 · Inventado' }))).rejects.toThrow(
-      'invalid-question',
-    )
+describe('options and free text', () => {
+  const twoOptions = [
+    { id: 'a', text: 'Verdadero' },
+    { id: 'b', text: 'Falso' },
+  ]
+
+  it.each([2, 3, 4, 5])('accepts a question with %i options', async (count) => {
+    const options = valid().options.slice(0, count)
+    const saved = await (await as(JOSE)).saveBankQuestion('matematica', valid({ options, correct: 'b' }))
+    expect(saved.options).toHaveLength(count)
   })
 
-  it('refuses an instance that is not in the catalog', async () => {
-    await expect((await as(JOSE)).saveBankQuestion('matematica', valid({ instance: '9.º parcial' }))).rejects.toThrow(
-      'invalid-question',
-    )
+  it('keeps two options through a reload and gives the student only those two', async () => {
+    const jose = await as(JOSE)
+    const saved = await jose.saveBankQuestion('matematica', valid({ options: twoOptions, correct: 'b' }))
+    expect((await (await as(JOSE)).getBankQuestion('matematica', saved.id)).options).toEqual(twoOptions)
+  })
+
+  it('refuses a correct option that is not among the two', async () => {
+    await expect(
+      (await as(JOSE)).saveBankQuestion('matematica', valid({ options: twoOptions, correct: 'c' })),
+    ).rejects.toThrow('invalid-question')
+  })
+
+  it('takes a topic and an instance the subject has never had', async () => {
+    const lucia = await as(LUCIA)
+    const saved = await lucia.saveBankQuestion('geografia', valid({ topic: 'Relieve', instance: 'Recuperatorio' }))
+    expect(saved).toMatchObject({ topic: 'Relieve', instance: 'Recuperatorio' })
+  })
+
+  it('offers the topics and instances already used as suggestions', async () => {
+    const lucia = await as(LUCIA)
+    expect((await lucia.getBankCatalog('geografia')).topics).toEqual([])
+    await lucia.saveBankQuestion('geografia', valid({ topic: 'Relieve', instance: 'Recuperatorio' }))
+    const catalog = await lucia.getBankCatalog('geografia')
+    expect(catalog.topics).toEqual(['Relieve'])
+    expect(catalog.instances).toEqual(['1.er parcial', '2.º parcial', 'Recuperatorio'])
   })
 })
-

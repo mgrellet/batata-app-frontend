@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -110,7 +110,8 @@ describe('question editor', () => {
     renderAt(`${BANK}/nueva`)
     await screen.findByRole('heading', { name: 'Nueva pregunta' })
 
-    await paste(user, 'Enunciado', 'Calculá $2 + 2$')
+    await user.type(screen.getByRole('combobox', { name: 'Tema' }), 'T4 · Límites')
+    await paste(user, 'Enunciado', 'Calculá 2 + 2')
     await fillOptions(user, ['3', '4', '5', '6', 'Ninguna'])
     await user.click(screen.getByRole('radio', { name: 'Marcar b como correcta' }))
     await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
@@ -130,7 +131,8 @@ describe('question editor', () => {
     await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Falta el enunciado')
-    expect(alert).toHaveTextContent('Completá las cinco opciones')
+    expect(alert).toHaveTextContent('Completá todas las opciones')
+    expect(alert).toHaveTextContent('Falta el tema')
     expect(alert).toHaveTextContent('Marcá cuál es la correcta')
     expect((await api.listBankQuestions('matematica')).length).toBe(before)
   })
@@ -148,13 +150,27 @@ describe('question editor', () => {
     expect(within(preview).getByText('dos')).toBeInTheDocument()
   })
 
-  it('inserts a symbol into the statement', async () => {
+  it('writes a formula in its own field and saves it as LaTeX between dollars', async () => {
     const user = userEvent.setup()
     await api.signIn(JOSE)
     renderAt(`${BANK}/nueva`)
     await screen.findByRole('heading', { name: 'Nueva pregunta' })
-    await user.click(screen.getByRole('button', { name: 'Insertar ∫' }))
-    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toHaveValue('$\\int $')
+    await paste(user, 'Enunciado', 'Calculá ')
+    await user.click(screen.getByRole('button', { name: 'Insertar fórmula en Enunciado' }))
+    const field = (await screen.findByLabelText('Enunciado: fórmula 1')) as HTMLElement & { value: string }
+    field.value = '\\sqrt{x}'
+    fireEvent.input(field)
+
+    // The student's preview renders it; the teacher's textbox does not show any dollar sign.
+    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toHaveValue('Calculá ')
+    const preview = screen.getByRole('region', { name: 'Así la ve el alumno' })
+    expect(preview.querySelector('.katex')).not.toBeNull()
+    await user.type(screen.getByRole('combobox', { name: 'Tema' }), 'T3 · Funciones')
+    await fillOptions(user, ['1', '2', '3', '4', '5'])
+    await user.click(screen.getByRole('radio', { name: 'Marcar a como correcta' }))
+    await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
+    await screen.findByRole('heading', { name: 'Banco de preguntas' })
+    expect((await api.listBankQuestions('matematica')).at(-1)!.text).toBe('Calculá $\\sqrt{x}$')
   })
 
   it('edits a question that is not used and keeps its state', async () => {
@@ -162,12 +178,14 @@ describe('question editor', () => {
     await api.signIn(JOSE)
     renderAt(`${BANK}/q9`)
     await screen.findByRole('heading', { name: 'Editar pregunta' })
-    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toHaveValue('Hallá la recta tangente a $y = x^2$ en $x = 1$')
+    // The formulas sit in their own fields; the teacher never types the dollar signs.
+    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toHaveValue('Hallá la recta tangente a ')
+    expect(await screen.findAllByLabelText(/^Enunciado: fórmula/)).toHaveLength(2)
 
     await paste(user, 'Enunciado', 'Enunciado cambiado')
     await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
     await screen.findByRole('heading', { name: 'Banco de preguntas' })
-    expect((await api.getBankQuestion('matematica', 'q9')).text).toBe('Enunciado cambiado')
+    expect((await api.getBankQuestion('matematica', 'q9')).text).toBe('Enunciado cambiado$y = x^2$ en $x = 1$')
     expect((await api.getBankQuestion('matematica', 'q9')).validated).toBe(true)
   })
 
@@ -180,15 +198,96 @@ describe('question editor', () => {
     expect(screen.getByRole('textbox', { name: 'Enunciado' })).toBeDisabled()
   })
 
-  it('asks for the five options when an old question only has two', async () => {
-    const user = userEvent.setup()
+  it('shows an old question with only the two options it has', async () => {
     await api.signIn(JOSE)
     renderAt('/docente/materia/fisica/banco/q1')
     await screen.findByRole('heading', { name: 'Editar pregunta' })
     expect(screen.getByRole('textbox', { name: 'Opción b' })).toHaveValue('nula')
-    expect(screen.getByRole('textbox', { name: 'Opción c' })).toHaveValue('')
+    expect(screen.queryByRole('textbox', { name: 'Opción c' })).not.toBeInTheDocument()
+  })
 
+  it('adds and removes options, between two and five', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/nueva`)
+    await screen.findByRole('heading', { name: 'Nueva pregunta' })
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'Agregar opción' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Quitar opción e' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar opción d' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar opción c' }))
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: /quitar opción/i })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Agregar opción' }))
+    expect(screen.getByRole('textbox', { name: 'Opción c' })).toBeInTheDocument()
+  })
+
+  it('renumbers the letters and the correct mark when an option in the middle is removed', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/nueva`)
+    await screen.findByRole('heading', { name: 'Nueva pregunta' })
+    await fillOptions(user, ['uno', 'dos', 'tres', 'cuatro', 'cinco'])
+    await user.click(screen.getByRole('radio', { name: 'Marcar d como correcta' }))
+    await user.click(screen.getByRole('button', { name: 'Quitar opción b' }))
+
+    expect(screen.getByRole('textbox', { name: 'Opción b' })).toHaveValue('tres')
+    expect(screen.getByRole('radio', { name: 'Marcar c como correcta' })).toBeChecked() // it was d, "cuatro"
+    await user.click(screen.getByRole('button', { name: 'Quitar opción c' })) // removes the correct one
+    expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toHaveLength(0)
+  })
+
+  it('saves a question with two options', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/nueva`)
+    await screen.findByRole('heading', { name: 'Nueva pregunta' })
+    await user.type(screen.getByRole('combobox', { name: 'Tema' }), 'T5 · Derivadas')
+    await paste(user, 'Enunciado', 'Toda función continua es derivable.')
+    for (const id of ['e', 'd', 'c']) await user.click(screen.getByRole('button', { name: `Quitar opción ${id}` }))
+    await fillOptions(user, ['Verdadero', 'Falso'])
+    await user.click(screen.getByRole('radio', { name: 'Marcar b como correcta' }))
     await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Completá las cinco opciones')
+
+    await screen.findByRole('heading', { name: 'Banco de preguntas' })
+    expect((await api.listBankQuestions('matematica')).at(-1)).toMatchObject({
+      correct: 'b',
+      options: [
+        { id: 'a', text: 'Verdadero' },
+        { id: 'b', text: 'Falso' },
+      ],
+    })
+  })
+
+  it('lets the teacher write a topic that the subject never had, and suggests it afterwards', async () => {
+    const user = userEvent.setup()
+    await api.signIn(LUCIA)
+    renderAt('/docente/materia/geografia/banco/nueva')
+    await screen.findByRole('heading', { name: 'Nueva pregunta' })
+    expect(screen.getByRole('combobox', { name: 'Tema' })).toHaveValue('')
+
+    await user.type(screen.getByRole('combobox', { name: 'Tema' }), 'Relieve')
+    await paste(user, 'Enunciado', '¿Cuál es la montaña más alta?')
+    await fillOptions(user, ['Aconcagua', 'Everest', 'K2', 'Mont Blanc', 'Fuji'])
+    await user.click(screen.getByRole('radio', { name: 'Marcar b como correcta' }))
+    await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
+
+    await screen.findByRole('heading', { name: 'Banco de preguntas' })
+    expect((await api.listBankQuestions('geografia')).at(-1)).toMatchObject({ topic: 'Relieve' })
+    expect((await api.getBankCatalog('geografia')).topics).toEqual(['Relieve'])
+  })
+
+  it('shows the problem at the top, where it is seen, when saving fails', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/nueva`)
+    await screen.findByRole('heading', { name: 'Nueva pregunta' })
+    await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
+    const alert = await screen.findByRole('alert')
+    const header = screen.getByRole('heading', { name: 'Nueva pregunta' }).closest('header')!
+    expect(header.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Enunciado' }).compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 })

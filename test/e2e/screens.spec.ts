@@ -104,3 +104,16 @@ test('exam builder', async ({ page }, info) => {
   await shot('32-docente-armar-examen')
 })
 
+test('formula field works with the real MathLive', async ({ page }, info) => {
+  const shot = (name: string) => page.screenshot({ path: `e2e-screens/${info.project.name}/${name}.png`, fullPage: true })
+  await signInAs(page, JOSE)
+  await page.goto('/docente/materia/matematica/banco/nueva')
+  await page.getByRole('textbox', { name: 'Enunciado' }).fill('Calculá ')
+  await page.getByRole('button', { name: 'Insertar fórmula en Enunciado' }).click()
+  const field = page.locator('math-field').first()
+  await expect(field).toBeVisible()
+  await field.pressSequentially('x^2+1')
+  await expect.poll(() => field.evaluate((el) => (el as HTMLElement & { value: string }).value)).toContain('x^2')
+  await shot('33-docente-editor-formula')
+})
+

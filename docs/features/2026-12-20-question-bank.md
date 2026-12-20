@@ -7,8 +7,8 @@ A teacher keeps the Questions of their Subject in a bank, creates and edits them
 ## Acceptance criteria
 1. The teacher of a Subject sees its bank: counters (total, not validated, theory, not used in any Exam), a search box and filters by Topic, Instance and kind, and a table with statement, Topic, Instance, kind, where it is used and its state (Validada / Sin validar).
 2. Nobody else gets the bank: students and teachers of other Subjects are refused.
-3. The teacher creates a Question with Topic, Instance, kind, statement (text with `$...$` formulas), five options a to e with the correct one marked, and an optional explanation, and saves it validated. A live preview shows it as the student sees it.
-4. A Question is refused if the statement is empty, if there are not five non-empty options, or if the correct option is not one of them; the screen says what is missing.
+3. The teacher creates a Question with Topic, Instance, kind, statement (text with `$...$` formulas), two to five options (a to e, added and removed with buttons) with the correct one marked, and an optional explanation, and saves it validated. A live preview shows it as the student sees it.
+4. A Question is refused if the statement is empty, if there are fewer than two or any is empty, if topic or instance is empty, or if the correct option is not one of them; the screen says what is missing.
 5. The teacher edits a Question that is not used, or only used by an Exam that is still ready; the Exam shows the edited version.
 6. A Question used by an Exam that is live, closed or published cannot be edited (a published grade never changes afterwards); the screen says why.
 7. Questions already used by the seeded Exams are in the bank as validated; the bank also has some not validated.
@@ -35,6 +35,6 @@ A teacher keeps the Questions of their Subject in a bank, creates and edits them
 
 ## Decisions and notes
 - 2026-12-20: split from the mockups into bank list, editor and (later) Word import. Locking rule and "validated only" decided by Claude on the human's "lo que quede mejor" pattern; revisable.
-- Seeded questions of old exams may have fewer than five options (true/false has two); the editor asks to complete five when saving them, which matches the official exam (all questions have a to e). Revisit if true/false is wanted.
+- Options are dynamic, 2 to 5 (human, 2026-12-20: some questions only have two). Topic and instance are free text with suggestions (a subject like Geografía starts without any topic). This replaces the earlier five-option rule and the catalog check.
 - Review (2026-12-20): a guard against garbage in the bank storage, new ids by max suffix, a seed invariant test (every seeded exam question is validated) and a no-leak check after an edit were added. Topic and instance are now checked against the subject's catalog (`invalid-question`). Left open, minor: the editor does not reset when the route changes without remounting.
 - Open: do Instances (1.er parcial, 2.º parcial...) and Topics (T1 to T6) belong to the Subject and get managed somewhere? For now a fixed list per Subject in the seed.

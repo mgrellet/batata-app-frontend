@@ -1,26 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, type BankCatalog, type BankQuestion, type QuestionKind } from '@/api'
 import { MathText } from '@/components/MathText'
+import { RichField } from '@/components/RichField'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 const LETTERS = ['a', 'b', 'c', 'd', 'e']
-
-/** Each button wraps its formula in $...$ so it renders like the rest of the statement. */
-const SYMBOLS: { label: string; latex: string }[] = [
-  { label: '∫', latex: '\\int ' },
-  { label: 'Σ', latex: '\\sum ' },
-  { label: '√', latex: '\\sqrt{}' },
-  { label: 'π', latex: '\\pi ' },
-  { label: '≤', latex: '\\le ' },
-  { label: '≥', latex: '\\ge ' },
-  { label: '≠', latex: '\\ne ' },
-  { label: 'x²', latex: 'x^2' },
-  { label: '½', latex: '\\frac{1}{2}' },
-  { label: '∞', latex: '\\infty ' },
-  { label: 'lím', latex: '\\lim_{x \\to } ' },
-]
+const MIN_OPTIONS = 2
 
 type Loaded = { subjectName: string; catalog: BankCatalog; question: BankQuestion | null }
 type State = { kind: 'loading' } | { kind: 'denied' } | ({ kind: 'ready' } & Loaded)
@@ -72,36 +59,39 @@ function Editor({
   question,
 }: { subjectId: string; questionId?: string } & Loaded) {
   const navigate = useNavigate()
-  const statement = useRef<HTMLTextAreaElement>(null)
-  const [topic, setTopic] = useState(question?.topic ?? catalog.topics[0] ?? '')
+  const [topic, setTopic] = useState(question?.topic ?? '')
   const [instance, setInstance] = useState(question?.instance ?? catalog.instances[0] ?? '')
   const [kind, setKind] = useState<QuestionKind>(question?.kind ?? 'practice')
   const [text, setText] = useState(question?.text ?? '')
-  const [options, setOptions] = useState(LETTERS.map((id) => question?.options.find((o) => o.id === id)?.text ?? ''))
+  const [options, setOptions] = useState(question ? question.options.map((o) => o.text) : LETTERS.map(() => ''))
   const [correct, setCorrect] = useState(question?.correct ?? '')
   const [explanation, setExplanation] = useState(question?.explanation ?? '')
   const [problems, setProblems] = useState<string[]>([])
   const locked = question?.locked ?? false
 
-  const insert = (latex: string) => {
-    const field = statement.current
-    const start = field?.selectionStart ?? text.length
-    const end = field?.selectionEnd ?? text.length
-    setText(`${text.slice(0, start)}$${latex}$${text.slice(end)}`)
-    field?.focus()
+  const addOption = () => setOptions([...options, ''])
+
+  const removeOption = (index: number) => {
+    const marked = LETTERS.indexOf(correct)
+    setOptions(options.filter((_, i) => i !== index))
+    // The letters shift up after the removed one; the mark follows its option, or goes away with it.
+    if (marked === index) setCorrect('')
+    else if (marked > index) setCorrect(LETTERS[marked - 1])
   }
 
   const save = async () => {
     const missing: string[] = []
+    if (!topic.trim()) missing.push('Falta el tema.')
+    if (!instance.trim()) missing.push('Falta la instancia.')
     if (!text.trim()) missing.push('Falta el enunciado.')
-    if (options.some((o) => !o.trim())) missing.push('Completá las cinco opciones.')
+    if (options.some((o) => !o.trim())) missing.push('Completá todas las opciones.')
     if (!correct) missing.push('Marcá cuál es la correcta.')
     setProblems(missing)
     if (missing.length > 0) return
     try {
       await api.saveBankQuestion(
         subjectId,
-        { topic, instance, kind, text, options: LETTERS.map((id, i) => ({ id, text: options[i] })), correct, explanation },
+        { topic, instance, kind, text, options: options.map((optionText, i) => ({ id: LETTERS[i], text: optionText })), correct, explanation },
         questionId,
       )
       navigate(`/docente/materia/${subjectId}/banco`)
@@ -133,6 +123,12 @@ function Editor({
         </div>
       </header>
 
+      {problems.length > 0 && (
+        <p role="alert" className="mt-4 rounded-[1rem] bg-red-100 p-4 font-semibold text-red-800">
+          {problems.join(' ')}
+        </p>
+      )}
+
       {locked && (
         <p className="mt-4 rounded-[1rem] bg-amber-100 p-4 text-amber-900">
           <strong>No se puede editar. </strong>Esta pregunta ya se usa en un examen que empezó o terminó; cambiarla
@@ -145,19 +141,21 @@ function Editor({
           <div className="grid gap-4 sm:grid-cols-3">
             <label>
               <span className={labelClass}>Tema</span>
-              <select className={`${fieldClass} h-12 py-0`} value={topic} onChange={(e) => setTopic(e.target.value)}>
+              <Input list="topic-suggestions" value={topic} placeholder="Ej.: T4 · Límites" onChange={(e) => setTopic(e.target.value)} />
+              <datalist id="topic-suggestions">
                 {catalog.topics.map((t) => (
-                  <option key={t}>{t}</option>
+                  <option key={t} value={t} />
                 ))}
-              </select>
+              </datalist>
             </label>
             <label>
               <span className={labelClass}>Instancia</span>
-              <select className={`${fieldClass} h-12 py-0`} value={instance} onChange={(e) => setInstance(e.target.value)}>
+              <Input list="instance-suggestions" value={instance} onChange={(e) => setInstance(e.target.value)} />
+              <datalist id="instance-suggestions">
                 {catalog.instances.map((i) => (
-                  <option key={i}>{i}</option>
+                  <option key={i} value={i} />
                 ))}
-              </select>
+              </datalist>
             </label>
             <label>
               <span className={labelClass}>Tipo</span>
@@ -173,37 +171,14 @@ function Editor({
           </div>
 
           <div>
-            <label htmlFor="statement" className={labelClass}>
-              Enunciado
-            </label>
-            <div className="mb-2 flex flex-wrap gap-2">
-              {SYMBOLS.map((s) => (
-                <Button
-                  key={s.label}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={`Insertar ${s.label}`}
-                  onClick={() => insert(s.latex)}
-                >
-                  {s.label}
-                </Button>
-              ))}
-            </div>
-            <textarea
-              id="statement"
-              ref={statement}
-              rows={4}
-              className={fieldClass}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
+            <p className={labelClass}>Enunciado</p>
+            <RichField label="Enunciado" multiline value={text} onChange={setText} />
           </div>
 
           <div>
             <p className={labelClass}>Opciones · marcá la correcta</p>
             <ul className="flex flex-col gap-2">
-              {LETTERS.map((id, i) => (
+              {options.map((_, i) => LETTERS[i]).map((id, i) => (
                 <li key={id} className="flex items-center gap-3">
                   <input
                     type="radio"
@@ -216,34 +191,43 @@ function Editor({
                   <span aria-hidden className="w-6 font-bold">
                     {id})
                   </span>
-                  <Input
-                    aria-label={`Opción ${id}`}
-                    value={options[i]}
-                    onChange={(e) => setOptions(options.map((o, j) => (j === i ? e.target.value : o)))}
-                  />
+                  <div className="min-w-0 flex-1">
+                    <RichField
+                      label={`Opción ${id}`}
+                      value={options[i]}
+                      onChange={(value) => setOptions(options.map((o, j) => (j === i ? value : o)))}
+                    />
+                  </div>
+                  {options.length > MIN_OPTIONS && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Quitar opción ${id}`}
+                      onClick={() => removeOption(i)}
+                    >
+                      Quitar
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              disabled={options.length >= LETTERS.length}
+              onClick={addOption}
+            >
+              Agregar opción
+            </Button>
           </div>
 
           <div>
-            <label htmlFor="explanation" className={labelClass}>
-              Explicación (opcional, la ve el alumno al revisar)
-            </label>
-            <textarea
-              id="explanation"
-              rows={3}
-              className={fieldClass}
-              value={explanation}
-              onChange={(e) => setExplanation(e.target.value)}
-            />
+            <p className={labelClass}>Explicación (opcional, la ve el alumno al revisar)</p>
+            <RichField label="Explicación" multiline value={explanation} onChange={setExplanation} />
           </div>
-
-          {problems.length > 0 && (
-            <p role="alert" className="rounded-[1rem] bg-red-100 p-4 font-semibold text-red-800">
-              {problems.join(' ')}
-            </p>
-          )}
         </fieldset>
 
         <section aria-label="Así la ve el alumno" className="rounded-[1.5rem] border bg-card p-6">
@@ -255,13 +239,13 @@ function Editor({
             </p>
             <MathText text={text} className="mt-1 block text-lg" />
             <ul className="mt-3 flex flex-col gap-2">
-              {LETTERS.map((id, i) =>
-                options[i].trim() ? (
-                  <li key={id} className="flex items-center gap-3 rounded-[0.75rem] border-2 bg-card p-2">
+              {options.map((optionText, i) =>
+                optionText.trim() ? (
+                  <li key={LETTERS[i]} className="flex items-center gap-3 rounded-[0.75rem] border-2 bg-card p-2">
                     <span aria-hidden className="font-bold">
-                      {id}
+                      {LETTERS[i]}
                     </span>
-                    <MathText text={options[i]} />
+                    <MathText text={optionText} />
                   </li>
                 ) : null,
               )}
