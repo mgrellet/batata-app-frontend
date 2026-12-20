@@ -40,7 +40,7 @@ describe('bank list', () => {
     const first = rows()[0]
     expect(within(first).getByText('Validada')).toBeInTheDocument()
     expect(within(first).getByText('T4 · Límites')).toBeInTheDocument()
-    expect(within(first).getByText('Prueba 1 · 1.er parcial')).toBeInTheDocument()
+    expect(within(first).getByText('Examen 1 · 1.er parcial')).toBeInTheDocument()
     expect(within(rows()[8]).getByText('Sin validar')).toBeInTheDocument()
     expect(within(rows()[8]).getByText('Sin usar')).toBeInTheDocument()
   })
@@ -140,11 +140,11 @@ describe('question editor', () => {
     await api.signIn(JOSE)
     renderAt(`${BANK}/nueva`)
     await screen.findByRole('heading', { name: 'Nueva pregunta' })
-    await paste(user, 'Enunciado', 'Texto de prueba')
+    await paste(user, 'Enunciado', 'Texto de examen')
     await fillOptions(user, ['uno', 'dos', '', '', ''])
 
     const preview = screen.getByRole('region', { name: 'Así la ve el alumno' })
-    expect(within(preview).getByText('Texto de prueba')).toBeInTheDocument()
+    expect(within(preview).getByText('Texto de examen')).toBeInTheDocument()
     expect(within(preview).getByText('dos')).toBeInTheDocument()
   })
 
@@ -175,7 +175,7 @@ describe('question editor', () => {
     await api.signIn(JOSE)
     renderAt(`${BANK}/q1`)
     await screen.findByRole('heading', { name: 'Editar pregunta' })
-    expect(screen.getByText(/ya se usa en una prueba/i)).toBeInTheDocument()
+    expect(screen.getByText(/ya se usa en un examen/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /guardar y validar/i })).toBeDisabled()
     expect(screen.getByRole('textbox', { name: 'Enunciado' })).toBeDisabled()
   })

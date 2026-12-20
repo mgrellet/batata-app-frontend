@@ -21,12 +21,12 @@ export function ConfirmStart({
           <li>
             {plural(exam.questionCount, 'pregunta', 'preguntas')}, {plural(exam.durationMinutes, 'minuto', 'minutos')}.
           </li>
-          <li>El tiempo empieza a correr cuando tocás "Empezar prueba".</li>
+          <li>El tiempo empieza a correr cuando tocás "Empezar examen".</li>
           <li>Si cerrás la pestaña, el tiempo sigue corriendo. Podés volver a entrar y seguir.</li>
           <li>Tus respuestas se guardan solas. Al enviar ya no se puede cambiar nada.</li>
         </ul>
         <Button className="mt-6 h-12 w-full" disabled={starting} onClick={onStart}>
-          Empezar prueba
+          Empezar examen
         </Button>
         <Link
           to={`/alumno/materia/${exam.subjectId}`}

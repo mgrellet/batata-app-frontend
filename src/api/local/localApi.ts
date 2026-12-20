@@ -284,10 +284,10 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
     }
   }
 
-  const isValidInput = (input: BankQuestionInput) =>
+  const isValidInput = (subjectId: string, input: BankQuestionInput) =>
     input.text.trim() !== '' &&
-    input.topic.trim() !== '' &&
-    input.instance.trim() !== '' &&
+    (seed.catalogs[subjectId]?.topics.includes(input.topic) ?? false) &&
+    (seed.catalogs[subjectId]?.instances.includes(input.instance) ?? false) &&
     (input.kind === 'theory' || input.kind === 'practice') &&
     input.options.length === 5 &&
     input.options.every((o, i) => o.id === 'abcde'[i] && o.text.trim() !== '') &&
@@ -546,7 +546,7 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       const current = questionId ? bankOf(subjectId).find((q) => q.id === questionId) : undefined
       if (questionId && !current) throw new Error('question-not-found')
       if (current && toBankQuestion(current).locked) throw new Error('question-locked')
-      if (!isValidInput(input)) throw new Error('invalid-question')
+      if (!isValidInput(subjectId, input)) throw new Error('invalid-question')
 
       const stored = readStoredBank()
       const taken = Object.values(stored)

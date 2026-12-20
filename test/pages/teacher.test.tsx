@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { api } from '@/api'
 import App from '@/App'
 
@@ -10,8 +10,8 @@ const LUCIA = 'lucia.r@example.com'
 const SANTIAGO = 'santiago.paz@example.com'
 const CAMILA = 'camila.rojas@example.com'
 const MATEO = 'mateo.benitez@example.com'
-const MATH_EXAM = 'mat-prueba-1'
-const PHYSICS_EXAM = 'fis-prueba-1'
+const MATH_EXAM = 'mat-examen-1'
+const PHYSICS_EXAM = 'fis-examen-1'
 const POLL = { timeout: 4500 } // the screens refresh every 3 seconds
 
 function renderAt(path: string) {
@@ -25,24 +25,33 @@ function renderAt(path: string) {
 const rowOf = (name: string) => screen.getByText(name).closest('li')!
 
 describe('teacher: subjects and exams', () => {
+  it('says so when the subjects cannot be loaded', async () => {
+    await api.signIn(JOSE)
+    const failing = vi.spyOn(api, 'listSubjects').mockRejectedValueOnce(new Error('network'))
+    renderAt('/docente')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar tus materias')
+    failing.mockRestore()
+  })
+
+
   it('goes from a subject to its exams, each with its state', async () => {
     await api.signIn(JOSE)
     const user = userEvent.setup()
     renderAt('/docente')
     await user.click(await screen.findByRole('link', { name: /entrar a matemática/i }))
     expect(await screen.findByRole('heading', { name: 'Matemática' })).toBeInTheDocument()
-    const exam = screen.getByText('Prueba 1 · 1.er parcial').closest('li')!
+    const exam = screen.getByText('Examen 1 · 1.er parcial').closest('li')!
     expect(within(exam).getByText('En vivo')).toBeInTheDocument()
     expect(within(exam).getByRole('link', { name: /abrir/i })).toHaveAttribute(
       'href',
-      `/docente/prueba/${MATH_EXAM}`,
+      `/docente/examen/${MATH_EXAM}`,
     )
   })
 
   it('shows a ready exam as ready to start', async () => {
     await api.signIn(JOSE)
     renderAt('/docente/materia/fisica')
-    const exam = (await screen.findByText('Prueba 1 · 1.er parcial')).closest('li')!
+    const exam = (await screen.findByText('Examen 1 · 1.er parcial')).closest('li')!
     expect(within(exam).getByText('Lista para iniciar')).toBeInTheDocument()
   })
 
@@ -50,8 +59,8 @@ describe('teacher: subjects and exams', () => {
     await api.signIn(LUCIA)
     renderAt('/docente/materia/matematica')
     expect(await screen.findByText(/no tenés acceso a esta materia/i)).toBeInTheDocument()
-    renderAt(`/docente/prueba/${MATH_EXAM}`)
-    expect(await screen.findByText(/no tenés acceso a esta prueba/i)).toBeInTheDocument()
+    renderAt(`/docente/examen/${MATH_EXAM}`)
+    expect(await screen.findByText(/no tenés acceso a este examen/i)).toBeInTheDocument()
   })
 })
 
@@ -60,7 +69,7 @@ describe('teacher: live screen', () => {
     await api.signIn(SANTIAGO)
     await api.enterRoom(PHYSICS_EXAM)
     await api.signIn(JOSE)
-    renderAt(`/docente/prueba/${PHYSICS_EXAM}`)
+    renderAt(`/docente/examen/${PHYSICS_EXAM}`)
     expect(await screen.findByText('Listo para iniciar')).toBeInTheDocument()
     expect(screen.getByText('1 en la sala')).toBeInTheDocument()
     expect(screen.getByText('2 inscriptos')).toBeInTheDocument()
@@ -71,7 +80,7 @@ describe('teacher: live screen', () => {
   it('Play enables the exam for the students', async () => {
     await api.signIn(JOSE)
     const user = userEvent.setup()
-    const view = renderAt(`/docente/prueba/${PHYSICS_EXAM}`)
+    const view = renderAt(`/docente/examen/${PHYSICS_EXAM}`)
     await user.click(await screen.findByRole('button', { name: /iniciar examen/i }))
     expect(await screen.findByText('Examen en vivo')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /iniciar examen/i })).not.toBeInTheDocument()
@@ -83,7 +92,7 @@ describe('teacher: live screen', () => {
 
   it('updates the list by itself when students come in', async () => {
     await api.signIn(JOSE)
-    renderAt(`/docente/prueba/${PHYSICS_EXAM}`)
+    renderAt(`/docente/examen/${PHYSICS_EXAM}`)
     expect(await screen.findByText('0 en la sala')).toBeInTheDocument()
 
     await api.signIn(CAMILA)
@@ -97,7 +106,7 @@ describe('teacher: live screen', () => {
   it('asks for confirmation before closing, and Cancel keeps the exam live', async () => {
     await api.signIn(JOSE)
     const user = userEvent.setup()
-    renderAt(`/docente/prueba/${MATH_EXAM}`)
+    renderAt(`/docente/examen/${MATH_EXAM}`)
     await user.click(await screen.findByRole('button', { name: /^cerrar examen$/i }))
     expect(screen.getByText(/no se puede volver a abrir/i)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /cancelar/i }))
@@ -111,7 +120,7 @@ describe('teacher: live screen', () => {
     await api.startAttempt(MATH_EXAM)
     await api.signIn(JOSE)
     const user = userEvent.setup()
-    renderAt(`/docente/prueba/${MATH_EXAM}`)
+    renderAt(`/docente/examen/${MATH_EXAM}`)
     expect(await screen.findByText('Rindiendo')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /^cerrar examen$/i }))
@@ -134,7 +143,7 @@ describe('teacher: automatic close and wording', () => {
       await api.startAttempt(PHYSICS_EXAM)
     }
     await api.signIn(JOSE)
-    renderAt(`/docente/prueba/${PHYSICS_EXAM}`)
+    renderAt(`/docente/examen/${PHYSICS_EXAM}`)
     expect(await screen.findAllByText('Rindiendo')).toHaveLength(2)
 
     for (const email of [SANTIAGO, CAMILA]) {
@@ -149,7 +158,7 @@ describe('teacher: automatic close and wording', () => {
 
   it('writes "1 pregunta" in the singular', async () => {
     await api.signIn(JOSE)
-    renderAt(`/docente/prueba/${PHYSICS_EXAM}`)
+    renderAt(`/docente/examen/${PHYSICS_EXAM}`)
     expect(await screen.findByText(/Física · 1 pregunta · 60 minutos/)).toBeInTheDocument()
   })
 })
@@ -157,8 +166,8 @@ describe('teacher: automatic close and wording', () => {
 describe('student: waiting for Play', () => {
   it('shows the student in the room to the teacher while they wait', async () => {
     await api.signIn(CAMILA)
-    const view = renderAt(`/alumno/prueba/${PHYSICS_EXAM}`)
-    expect(await screen.findByText(/todavía no está habilitada/i)).toBeInTheDocument()
+    const view = renderAt(`/alumno/examen/${PHYSICS_EXAM}`)
+    expect(await screen.findByText(/todavía no está habilitado/i)).toBeInTheDocument()
     view.unmount()
 
     await api.signIn(JOSE)
@@ -168,21 +177,21 @@ describe('student: waiting for Play', () => {
 
   it('turns into the start screen by itself when the teacher presses Play', async () => {
     await api.signIn(CAMILA)
-    renderAt(`/alumno/prueba/${PHYSICS_EXAM}`)
-    expect(await screen.findByText(/todavía no está habilitada/i)).toBeInTheDocument()
+    renderAt(`/alumno/examen/${PHYSICS_EXAM}`)
+    expect(await screen.findByText(/todavía no está habilitado/i)).toBeInTheDocument()
 
     await api.signIn(JOSE)
     await api.playExam(PHYSICS_EXAM)
     await api.signIn(CAMILA)
 
-    expect(await screen.findByRole('button', { name: /empezar prueba/i }, POLL)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /empezar examen/i }, POLL)).toBeInTheDocument()
   })
 
   it('tells a student who arrives after the close that the exam is over', async () => {
     await api.signIn(JOSE)
     await api.closeExam(MATH_EXAM)
     await api.signIn(MATEO)
-    renderAt(`/alumno/prueba/${MATH_EXAM}`)
-    expect(await screen.findByText(/esta prueba ya terminó/i)).toBeInTheDocument()
+    renderAt(`/alumno/examen/${MATH_EXAM}`)
+    expect(await screen.findByText(/este examen ya terminó/i)).toBeInTheDocument()
   })
 })

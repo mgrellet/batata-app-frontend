@@ -54,7 +54,7 @@ describe('who can see the bank', () => {
 
   it('says where each question is used, and has some not validated', async () => {
     const bank = await (await as(JOSE)).listBankQuestions('matematica')
-    expect(bank.find((q) => q.id === 'q1')!.usedIn).toEqual(['Prueba 1 · 1.er parcial'])
+    expect(bank.find((q) => q.id === 'q1')!.usedIn).toEqual(['Examen 1 · 1.er parcial'])
     expect(bank.some((q) => !q.validated)).toBe(true)
     expect(bank.some((q) => q.usedIn.length === 0)).toBe(true)
   })
@@ -115,19 +115,19 @@ describe('editing a question', () => {
 
   it('refuses a question of a closed or published exam', async () => {
     const jose = await as(JOSE)
-    await jose.closeExam('mat-prueba-1')
+    await jose.closeExam('mat-examen-1')
     await expect(jose.saveBankQuestion('matematica', valid(), 'q1')).rejects.toThrow('question-locked')
-    await jose.publishExam('mat-prueba-1')
+    await jose.publishExam('mat-examen-1')
     await expect(jose.saveBankQuestion('matematica', valid(), 'q1')).rejects.toThrow('question-locked')
   })
 
   it('allows a question of an exam that is still ready, and the exam shows the new text', async () => {
     const jose = await as(JOSE) // teacher of Física too
     expect((await jose.getBankQuestion('fisica', 'q1')).locked).toBe(false)
-    await jose.saveBankQuestion('fisica', valid({ text: 'Texto editado' }), 'q1')
+    await jose.saveBankQuestion('fisica', valid({ text: 'Texto editado', topic: 'T1 · Cinemática' }), 'q1')
 
-    await jose.playExam('fis-prueba-1')
-    const attempt = await (await as(SANTIAGO)).startAttempt('fis-prueba-1')
+    await jose.playExam('fis-examen-1')
+    const attempt = await (await as(SANTIAGO)).startAttempt('fis-examen-1')
     expect(attempt.questions[0].text).toBe('Texto editado')
   })
 
@@ -148,14 +148,29 @@ describe('invariants', () => {
     localStorage.setItem('app:v1:bank', JSON.stringify({ 'matematica:zz': null, 'matematica:yy': { id: 'yy' } }))
     const bank = await (await as(JOSE)).listBankQuestions('matematica')
     expect(bank.map((q) => q.id)).not.toContain('yy')
-    expect(await (await as(SANTIAGO)).getExam('mat-prueba-1')).toMatchObject({ id: 'mat-prueba-1' })
+    expect(await (await as(SANTIAGO)).getExam('mat-examen-1')).toMatchObject({ id: 'mat-examen-1' })
   })
 
   it('does not hand out the correct option or the explanation to a student after an edit', async () => {
     const jose = await as(JOSE)
-    await jose.saveBankQuestion('fisica', valid({ text: 'Texto editado' }), 'q1')
-    await jose.playExam('fis-prueba-1')
-    const attempt = await (await as(SANTIAGO)).startAttempt('fis-prueba-1')
+    await jose.saveBankQuestion('fisica', valid({ text: 'Texto editado', topic: 'T1 · Cinemática' }), 'q1')
+    await jose.playExam('fis-examen-1')
+    const attempt = await (await as(SANTIAGO)).startAttempt('fis-examen-1')
     expect(Object.keys(attempt.questions[0]).sort()).toEqual(['id', 'kind', 'options', 'text', 'topic'])
   })
 })
+
+describe('topic and instance come from the catalog of the subject', () => {
+  it('refuses a topic that is not in the catalog', async () => {
+    await expect((await as(JOSE)).saveBankQuestion('matematica', valid({ topic: 'T9 · Inventado' }))).rejects.toThrow(
+      'invalid-question',
+    )
+  })
+
+  it('refuses an instance that is not in the catalog', async () => {
+    await expect((await as(JOSE)).saveBankQuestion('matematica', valid({ instance: '9.º parcial' }))).rejects.toThrow(
+      'invalid-question',
+    )
+  })
+})
+

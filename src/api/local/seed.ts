@@ -292,18 +292,18 @@ const catalogs: Record<string, { topics: string[]; instances: string[] }> = {
 
 const exams: SeedExam[] = [
   {
-    id: 'mat-prueba-1',
+    id: 'mat-examen-1',
     subjectId: 'matematica',
-    title: 'Prueba 1 · 1.er parcial',
+    title: 'Examen 1 · 1.er parcial',
     durationMinutes: 90,
     status: 'live',
     shuffle: true,
     questions: pick('matematica', ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']),
   },
   {
-    id: 'fis-prueba-1',
+    id: 'fis-examen-1',
     subjectId: 'fisica',
-    title: 'Prueba 1 · 1.er parcial',
+    title: 'Examen 1 · 1.er parcial',
     durationMinutes: 60,
     status: 'ready',
     shuffle: true,

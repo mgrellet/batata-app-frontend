@@ -55,10 +55,10 @@ export default function StudentSubjectPage() {
                 {plural(state.liveExam.questionCount, 'pregunta', 'preguntas')} · {plural(state.liveExam.durationMinutes, 'minuto', 'minutos')}
               </p>
               <Link
-                to={`/alumno/prueba/${state.liveExam.id}`}
+                to={`/alumno/examen/${state.liveExam.id}`}
                 className={buttonVariants({ className: 'mt-4 h-11 w-full sm:w-auto' })}
               >
-                Entrar a la prueba
+                Entrar al examen
               </Link>
             </section>
           ) : (
@@ -75,7 +75,7 @@ export default function StudentSubjectPage() {
                   >
                     <p className="text-lg font-bold">{exam.title}</p>
                     <Link
-                      to={`/alumno/prueba/${exam.id}/nota`}
+                      to={`/alumno/examen/${exam.id}/nota`}
                       className={buttonVariants({ variant: 'outline' })}
                     >
                       Ver mi nota

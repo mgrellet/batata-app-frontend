@@ -20,11 +20,11 @@ const failureCopy = (code: string, quantity: number, chosen: number): string => 
     case 'exam-incomplete':
       return `Elegí exactamente ${plural(quantity, 'pregunta', 'preguntas')} para dejarla lista (elegiste ${chosen}).`
     case 'exam-not-editable':
-      return 'Esta prueba ya no se puede editar.'
+      return 'Este examen ya no se puede editar.'
     case 'question-not-validated':
       return 'Solo se pueden elegir preguntas validadas.'
     default:
-      return 'No pudimos guardar la prueba. Revisá los datos.'
+      return 'No pudimos guardar el examen. Revisá los datos.'
   }
 }
 
@@ -79,8 +79,8 @@ export default function ExamBuilderPage() {
   if (state.kind === 'not-editable') {
     return (
       <main className="max-w-4xl p-2">
-        <h1 className="text-2xl font-bold">Esta prueba no se puede editar</h1>
-        <p className="mt-2 text-muted-foreground">Solo se editan las pruebas armadas acá, hasta que se les da play.</p>
+        <h1 className="text-2xl font-bold">Este examen no se puede editar</h1>
+        <p className="mt-2 text-muted-foreground">Solo se editan los exámenes armados acá, hasta que se les da play.</p>
         <Link to={`/docente/materia/${subjectId}`} className={buttonVariants({ variant: 'outline', className: 'mt-4' })}>
           Volver a exámenes
         </Link>

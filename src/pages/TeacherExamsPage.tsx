@@ -97,7 +97,7 @@ export default function TeacherExamsPage() {
                   )}
                   {exam.status !== 'draft' && (
                     <Link
-                      to={`/docente/prueba/${exam.id}`}
+                      to={`/docente/examen/${exam.id}`}
                       className={buttonVariants({ variant: exam.status === 'live' ? 'default' : 'outline' })}
                     >
                       Abrir

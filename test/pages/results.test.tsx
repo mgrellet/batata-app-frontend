@@ -9,8 +9,8 @@ const JOSE = 'jose.m@example.com'
 const SANTIAGO = 'santiago.paz@example.com'
 const CAMILA = 'camila.rojas@example.com'
 const MATEO = 'mateo.benitez@example.com'
-const MATH_EXAM = 'mat-prueba-1'
-const RESULT_PATH = `/alumno/prueba/${MATH_EXAM}/nota`
+const MATH_EXAM = 'mat-examen-1'
+const RESULT_PATH = `/alumno/examen/${MATH_EXAM}/nota`
 
 function renderAt(path: string) {
   return render(
@@ -46,7 +46,7 @@ describe('teacher: grades and Publish', () => {
   it('shows every grade once the exam is closed, and publishes after a confirmation', async () => {
     await runAndClose()
     const user = userEvent.setup()
-    renderAt(`/docente/prueba/${MATH_EXAM}`)
+    renderAt(`/docente/examen/${MATH_EXAM}`)
 
     expect(await screen.findByText('Examen cerrado')).toBeInTheDocument()
     expect(within(rowOf('Santiago Paz')).getByText('33 %')).toBeInTheDocument()
@@ -68,7 +68,7 @@ describe('teacher: grades and Publish', () => {
 
   it('has nothing to publish while the exam is live', async () => {
     await api.signIn(JOSE)
-    renderAt(`/docente/prueba/${MATH_EXAM}`)
+    renderAt(`/docente/examen/${MATH_EXAM}`)
     expect(await screen.findByText('Examen en vivo')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /publicar notas/i })).not.toBeInTheDocument()
   })
@@ -76,7 +76,7 @@ describe('teacher: grades and Publish', () => {
   it('marks a published exam in the list of the subject', async () => {
     await runCloseAndPublish()
     renderAt('/docente/materia/matematica')
-    const exam = (await screen.findByText('Prueba 1 · 1.er parcial')).closest('li')!
+    const exam = (await screen.findByText('Examen 1 · 1.er parcial')).closest('li')!
     expect(within(exam).getByText('Notas publicadas')).toBeInTheDocument()
   })
 })
@@ -100,7 +100,7 @@ describe('student: finding the result', () => {
   it('takes a student who opens a published exam straight to their result', async () => {
     await runCloseAndPublish()
     await api.signIn(SANTIAGO)
-    renderAt(`/alumno/prueba/${MATH_EXAM}`)
+    renderAt(`/alumno/examen/${MATH_EXAM}`)
     expect(await screen.findByRole('heading', { name: /tu nota/i })).toBeInTheDocument()
   })
 
@@ -117,7 +117,7 @@ describe('student: finding the result', () => {
     await runCloseAndPublish()
     await api.signIn(MATEO)
     renderAt(RESULT_PATH)
-    expect(await screen.findByText(/no rendiste esta prueba/i)).toBeInTheDocument()
+    expect(await screen.findByText(/no rendiste este examen/i)).toBeInTheDocument()
   })
 })
 

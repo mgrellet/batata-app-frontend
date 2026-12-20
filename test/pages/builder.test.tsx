@@ -50,7 +50,7 @@ describe('exam list', () => {
     expect(within(draft).getByRole('link', { name: 'Editar' })).toBeInTheDocument()
     expect(within(draft).queryByRole('link', { name: 'Abrir' })).not.toBeInTheDocument()
 
-    const seeded = screen.getByText('Prueba 1 · 1.er parcial').closest('li')!
+    const seeded = screen.getByText('Examen 1 · 1.er parcial').closest('li')!
     expect(within(seeded).queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument()
   })
 })
@@ -88,14 +88,14 @@ describe('builder', () => {
     await api.signIn(JOSE)
     renderAt(NEW_EXAM)
     await screen.findByRole('heading', { name: 'Armar examen' })
-    await type(user, 'Nombre', 'Prueba borrador')
+    await type(user, 'Nombre', 'Examen borrador')
     await setNumber(user, 'Duración (min)', '40')
     await setNumber(user, 'Cantidad', '4')
     await pick(user, 'q7')
     await user.click(screen.getByRole('button', { name: /guardar borrador/i }))
 
-    expect(await screen.findByText('Prueba borrador')).toBeInTheDocument()
-    expect((await api.listExams('matematica')).find((e) => e.title === 'Prueba borrador')).toMatchObject({
+    expect(await screen.findByText('Examen borrador')).toBeInTheDocument()
+    expect((await api.listExams('matematica')).find((e) => e.title === 'Examen borrador')).toMatchObject({
       status: 'draft',
       questionCount: 1,
     })
@@ -106,7 +106,7 @@ describe('builder', () => {
     await api.signIn(JOSE)
     renderAt(NEW_EXAM)
     await screen.findByRole('heading', { name: 'Armar examen' })
-    await type(user, 'Nombre', 'Prueba lista')
+    await type(user, 'Nombre', 'Examen lista')
     await setNumber(user, 'Cantidad', '2')
     await pick(user, 'q7')
     await user.click(screen.getByRole('button', { name: /dejar listo para iniciar/i }))
@@ -114,8 +114,8 @@ describe('builder', () => {
 
     await pick(user, 'q8')
     await user.click(screen.getByRole('button', { name: /dejar listo para iniciar/i }))
-    expect(await screen.findByText('Prueba lista')).toBeInTheDocument()
-    expect((await api.listExams('matematica')).find((e) => e.title === 'Prueba lista')!.status).toBe('ready')
+    expect(await screen.findByText('Examen lista')).toBeInTheDocument()
+    expect((await api.listExams('matematica')).find((e) => e.title === 'Examen lista')!.status).toBe('ready')
   })
 
   it('asks for a name', async () => {
@@ -151,7 +151,7 @@ describe('builder', () => {
 
   it('cannot edit an exam that already started or one that is seeded', async () => {
     await api.signIn(JOSE)
-    renderAt('/docente/materia/matematica/examen/mat-prueba-1')
+    renderAt('/docente/materia/matematica/examen/mat-examen-1')
     expect(await screen.findByText(/no se puede editar/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /guardar borrador/i })).not.toBeInTheDocument()
   })

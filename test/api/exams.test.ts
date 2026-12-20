@@ -17,7 +17,7 @@ async function as(email: string): Promise<Api> {
 
 // Validated and not used by the live seeded exam: q7 and q8. Not validated: q9, q10.
 const input = (overrides: Partial<ExamInput> = {}): ExamInput => ({
-  title: 'Prueba 2 · 2.º parcial',
+  title: 'Examen 2 · 2.º parcial',
   instance: '2.º parcial',
   durationMinutes: 45,
   quantity: 2,
@@ -37,7 +37,7 @@ describe('saving a draft', () => {
     expect(saved).toMatchObject({ status: 'draft', built: true, questionCount: 1, durationMinutes: 45 })
 
     expect(await jose.getExamDraft(saved.id)).toMatchObject({
-      title: 'Prueba 2 · 2.º parcial',
+      title: 'Examen 2 · 2.º parcial',
       instance: '2.º parcial',
       quantity: 2,
       shuffle: true,
@@ -46,7 +46,7 @@ describe('saving a draft', () => {
     })
     const exams = await jose.listExams('matematica')
     expect(exams.map((e) => e.id)).toContain(saved.id)
-    expect(exams.find((e) => e.id === 'mat-prueba-1')!.built).toBe(false)
+    expect(exams.find((e) => e.id === 'mat-examen-1')!.built).toBe(false)
   })
 
   it('is remembered after a reload', async () => {
@@ -111,7 +111,7 @@ describe('leaving it ready', () => {
 
   it('cannot edit a seeded exam', async () => {
     await expect(
-      (await as(JOSE)).saveExam('fisica', input({ quantity: 1, questionIds: ['q1'] }), { examId: 'fis-prueba-1', ready: true }),
+      (await as(JOSE)).saveExam('fisica', input({ quantity: 1, questionIds: ['q1'] }), { examId: 'fis-examen-1', ready: true }),
     ).rejects.toThrow('exam-not-editable')
   })
 })
@@ -126,7 +126,7 @@ describe('what students see', () => {
   it('a ready exam runs the whole cycle with exactly the chosen questions', async () => {
     const jose = await as(JOSE)
     const exam = await jose.saveExam('matematica', input(), { ready: true })
-    await jose.closeExam('mat-prueba-1') // the seeded live exam of this subject is out of the way
+    await jose.closeExam('mat-examen-1') // the seeded live exam of this subject is out of the way
     await jose.playExam(exam.id)
 
     const attempt = await (await as(SANTIAGO)).startAttempt(exam.id)
@@ -157,7 +157,7 @@ describe('shuffle', () => {
       input({ shuffle, quantity: 6, questionIds: sixQuestions }),
       { ready: true },
     )
-    await jose.closeExam('mat-prueba-1') // the seeded live exam is out of the way
+    await jose.closeExam('mat-examen-1') // the seeded live exam is out of the way
     await jose.playExam(exam.id)
     const ordersOf = async (email: string) => (await (await as(email)).startAttempt(exam.id)).questions.map((q) => q.id)
     return { one: await ordersOf(SANTIAGO), two: await ordersOf(CAMILA) }
@@ -180,12 +180,12 @@ describe('the bank knows about the exams', () => {
     const jose = await as(JOSE)
     const draft = await jose.saveExam('matematica', input(), { ready: false })
     const q7 = await jose.getBankQuestion('matematica', 'q7')
-    expect(q7.usedIn).toContain('Prueba 2 · 2.º parcial')
+    expect(q7.usedIn).toContain('Examen 2 · 2.º parcial')
     expect(q7.locked).toBe(false)
 
     await jose.saveExam('matematica', input(), { examId: draft.id, ready: true })
     expect((await jose.getBankQuestion('matematica', 'q7')).locked).toBe(false)
-    await jose.closeExam('mat-prueba-1')
+    await jose.closeExam('mat-examen-1')
     await jose.playExam(draft.id)
     expect((await jose.getBankQuestion('matematica', 'q7')).locked).toBe(true)
   })

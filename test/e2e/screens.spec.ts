@@ -43,15 +43,15 @@ test('teacher', async ({ page }, info) => {
   await shot('10-docente-materias')
 
   await page.goto('/docente/materia/matematica')
-  await expect(page.getByText('Prueba 1 · 1.er parcial')).toBeVisible()
+  await expect(page.getByText('Examen 1 · 1.er parcial')).toBeVisible()
   await shot('11-docente-examenes')
 
-  await page.goto('/docente/prueba/mat-prueba-1')
+  await page.goto('/docente/examen/mat-examen-1')
   await expect(page.getByText('Examen en vivo')).toBeVisible()
   await shot('12-docente-en-vivo')
 
-  await setExamStatus(page, 'mat-prueba-1', 'closed')
-  await page.goto('/docente/prueba/mat-prueba-1')
+  await setExamStatus(page, 'mat-examen-1', 'closed')
+  await page.goto('/docente/examen/mat-examen-1')
   await expect(page.getByRole('button', { name: 'Publicar notas' })).toBeVisible()
   await shot('13-docente-cerrado')
 })
@@ -66,7 +66,7 @@ test('student', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: 'Matemática' })).toBeVisible()
   await shot('21-alumno-materia')
 
-  await page.goto('/alumno/prueba/mat-prueba-1')
+  await page.goto('/alumno/examen/mat-examen-1')
   await expect(page.getByRole('button', { name: /empezar/i })).toBeVisible()
   await shot('22-alumno-confirmar')
 
@@ -75,8 +75,8 @@ test('student', async ({ page }, info) => {
   await page.getByRole('radio').first().check({ force: true }).catch(() => {})
   await shot('23-alumno-rindiendo')
 
-  await setExamStatus(page, 'mat-prueba-1', 'published')
-  await page.goto('/alumno/prueba/mat-prueba-1/nota')
+  await setExamStatus(page, 'mat-examen-1', 'published')
+  await page.goto('/alumno/examen/mat-examen-1/nota')
   await expect(page.getByRole('heading', { name: /tu nota|no rendiste|todavía/i })).toBeVisible()
   await shot('24-alumno-nota')
 })

@@ -83,7 +83,7 @@ export default function LiveExamPage() {
   if (denied) {
     return (
       <main className="max-w-4xl p-2">
-        <h1 className="text-2xl font-bold">No tenés acceso a esta prueba</h1>
+        <h1 className="text-2xl font-bold">No tenés acceso a este examen</h1>
         <Link to="/docente" className={buttonVariants({ variant: 'ghost', className: 'mt-4' })}>
           Volver a mis materias
         </Link>
@@ -161,7 +161,7 @@ export default function LiveExamPage() {
             <>
               <Badge variant="outline">Examen cerrado</Badge>
               <p className="text-muted-foreground">
-                La prueba terminó y ya no se puede volver a abrir. Las notas las publicás vos.
+                El examen terminó y ya no se puede volver a abrir. Las notas las publicás vos.
               </p>
               {confirmingPublish ? (
                 <div className="w-full rounded-[1rem] bg-muted p-4 text-left" role="group" aria-label="Confirmar publicación">

@@ -108,7 +108,7 @@ function Editor({
     } catch (error) {
       setProblems([
         error instanceof Error && error.message === 'question-locked'
-          ? 'Esta pregunta ya se usa en una prueba y no se puede cambiar.'
+          ? 'Esta pregunta ya se usa en un examen y no se puede cambiar.'
           : 'No pudimos guardar la pregunta. Probá de nuevo.',
       ])
     }
@@ -135,7 +135,7 @@ function Editor({
 
       {locked && (
         <p className="mt-4 rounded-[1rem] bg-amber-100 p-4 text-amber-900">
-          <strong>No se puede editar. </strong>Esta pregunta ya se usa en una prueba que empezó o terminó; cambiarla
+          <strong>No se puede editar. </strong>Esta pregunta ya se usa en un examen que empezó o terminó; cambiarla
           alteraría lo que vieron los alumnos.
         </p>
       )}

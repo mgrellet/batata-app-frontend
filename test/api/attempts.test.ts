@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Api } from '@/api'
 import { createLocalApi } from '@/api/local/localApi'
 
-const MATH_EXAM = 'mat-prueba-1' // live in the seed, 90 minutes
-const PHYSICS_EXAM = 'fis-prueba-1' // ready, not live
+const MATH_EXAM = 'mat-examen-1' // live in the seed, 90 minutes
+const PHYSICS_EXAM = 'fis-examen-1' // ready, not live
 const MINUTE = 60_000
 
 const SANTIAGO = 'santiago.paz@example.com' // Matemática + Física

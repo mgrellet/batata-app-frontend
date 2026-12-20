@@ -55,7 +55,7 @@ export default function App() {
           }
         />
         <Route
-          path="/alumno/prueba/:examId"
+          path="/alumno/examen/:examId"
           element={
             <RequireRole role="student">
               <ExamPage />
@@ -63,7 +63,7 @@ export default function App() {
           }
         />
         <Route
-          path="/alumno/prueba/:examId/nota"
+          path="/alumno/examen/:examId/nota"
           element={
             <RequireRole role="student">
               <ResultPage />
@@ -84,7 +84,7 @@ export default function App() {
           <Route path="/docente/materia/:subjectId/banco/:questionId" element={<QuestionEditorPage />} />
           <Route path="/docente/materia/:subjectId/examen/nuevo" element={<ExamBuilderPage />} />
           <Route path="/docente/materia/:subjectId/examen/:examId" element={<ExamBuilderPage />} />
-          <Route path="/docente/prueba/:examId" element={<LiveExamPage />} />
+          <Route path="/docente/examen/:examId" element={<LiveExamPage />} />
         </Route>
         <Route
           path="/no-inscripto"

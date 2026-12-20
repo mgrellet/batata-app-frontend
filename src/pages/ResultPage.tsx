@@ -21,7 +21,7 @@ const failureCopy: Record<string, { title: string; body: string }> = {
     body: 'Tu docente la va a publicar cuando termine de corregir. Volvé a entrar más tarde.',
   },
   'no-attempt': {
-    title: 'No rendiste esta prueba',
+    title: 'No rendiste este examen',
     body: 'No hay nota porque no la empezaste.',
   },
 }
@@ -46,7 +46,7 @@ export default function ResultPage() {
         } catch (error) {
           const code = error instanceof Error ? error.message : ''
           const copy = failureCopy[code] ?? {
-            title: 'No tenés acceso a esta prueba',
+            title: 'No tenés acceso a este examen',
             body: 'Pedile ayuda a tu docente si creés que es un error.',
           }
           if (active) setState({ kind: 'message', ...copy })
@@ -55,7 +55,7 @@ export default function ResultPage() {
         if (active) {
           setState({
             kind: 'message',
-            title: 'No tenés acceso a esta prueba',
+            title: 'No tenés acceso a este examen',
             body: 'Pedile ayuda a tu docente si creés que es un error.',
           })
         }

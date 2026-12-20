@@ -27,7 +27,7 @@ export function ClosedScreen({
         <p className="mt-3 text-muted-foreground">{copy[status].body}</p>
         {closedByTeacher && (
           <p role="status" className="mt-3 font-semibold">
-            Tu docente cerró la prueba. Enviamos tus respuestas hasta ese momento.
+            Tu docente cerró el examen. Enviamos tus respuestas hasta ese momento.
           </p>
         )}
         <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>

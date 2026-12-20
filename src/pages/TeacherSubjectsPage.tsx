@@ -7,9 +7,10 @@ import { useSession } from '@/session-context'
 export default function TeacherSubjectsPage() {
   const { session } = useSession()
   const [subjects, setSubjects] = useState<Subject[] | null>(null)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    api.listSubjects().then(setSubjects)
+    api.listSubjects().then(setSubjects, () => setFailed(true))
   }, [])
 
   const firstName = session?.name.split(' ')[0]
@@ -22,6 +23,11 @@ export default function TeacherSubjectsPage() {
           Hola, {firstName}. Podés cambiar de materia desde cualquier pantalla.
         </p>
       </header>
+      {failed && (
+        <p role="alert" className="mt-6 rounded-[1rem] bg-red-100 p-4 font-semibold text-red-800">
+          No pudimos cargar tus materias. Recargá la página para intentar de nuevo.
+        </p>
+      )}
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {subjects?.map((subject) => (
           <li key={subject.id} className="rounded-[1.5rem] border bg-card p-5">

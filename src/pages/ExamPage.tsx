@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
 import { api, type AttemptView, type ExamSummary } from '@/api'
 import { buttonVariants } from '@/components/ui/button'
@@ -53,10 +53,13 @@ export default function ExamPage() {
     }
   }, [examId])
 
-  const setAttempt = useCallback(
-    (attempt: AttemptView) => setLoaded((current) => current && { ...current, attempt }),
-    [],
-  )
+  // Once the attempt is over (sent by the student, timed out or closed), a late check must not rewrite it.
+  const over = useRef(false)
+
+  const setAttempt = useCallback((attempt: AttemptView) => {
+    if (attempt.status !== 'in-progress') over.current = true
+    setLoaded((current) => current && { ...current, attempt })
+  }, [])
 
   const refreshExam = useCallback(() => {
     api
@@ -77,7 +80,7 @@ export default function ExamPage() {
     api
       .getAttempt(examId)
       .then((attempt) => {
-        if (!attempt || attempt.status === 'in-progress') return
+        if (!attempt || attempt.status === 'in-progress' || over.current) return
         if (attempt.status === 'submitted') setClosedByTeacher(true)
         setAttempt(attempt)
       })
@@ -110,21 +113,21 @@ export default function ExamPage() {
   }
 
   if (denied) {
-    return <Message title="No tenés acceso a esta prueba" body="Pedile ayuda a tu docente si creés que es un error." />
+    return <Message title="No tenés acceso a este examen" body="Pedile ayuda a tu docente si creés que es un error." />
   }
   if (!loaded) return null
 
   const { exam, attempt } = loaded
-  if (exam.status === 'published') return <Navigate to={`/alumno/prueba/${examId}/nota`} replace />
+  if (exam.status === 'published') return <Navigate to={`/alumno/examen/${examId}/nota`} replace />
   if (attempt?.status === 'in-progress') {
     return <TakeExam exam={exam} attempt={attempt} onChange={setAttempt} onExpire={refreshAttempt} onClosed={onClosed} />
   }
   if (attempt) return <ClosedScreen status={attempt.status} closedByTeacher={closedByTeacher} />
   if (exam.status === 'closed') {
-    return <Message title="Esta prueba ya terminó" body="Tu docente la cerró. Consultale por tu resultado." />
+    return <Message title="Este examen ya terminó" body="Tu docente lo cerró. Consultale por tu resultado." />
   }
   if (exam.status === 'ready') {
-    return <Message title="Esta prueba todavía no está habilitada" body="Tu docente la va a habilitar cuando empiece. Esta pantalla se actualiza sola." />
+    return <Message title="Este examen todavía no está habilitado" body="Tu docente lo va a habilitar cuando empiece. Esta pantalla se actualiza sola." />
   }
   return <ConfirmStart exam={exam} onStart={start} starting={starting} />
 }
