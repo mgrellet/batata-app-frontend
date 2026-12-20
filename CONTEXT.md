@@ -14,7 +14,7 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - **Room**: students who have entered the Exam screen before Play ("En la sala"). Mock simulates it.
 - **Close**: ends an Exam. Irreversible. Done by the teacher, or by itself once every enrolled student has finished (sent, or time ran out).
 - **Publish**: the teacher action that makes grades, correct answers and explanations visible to students, for the whole Exam at once. Only on a closed Exam; irreversible.
-- **Bank**: the Questions of a Subject, teacher-only. A Question is saved validated by the teacher; only validated Questions can be part of an Exam. A Question used by an Exam that is not ready cannot be edited (a published Grade never changes).
+- **Bank**: the Questions of a Subject, teacher-only. A Question is saved validated by the teacher; only validated Questions can be part of an Exam. A Question can always be edited in the Bank. An Exam keeps its own copy of its Questions from Play on, so editing the Bank never changes an Exam that already started, nor its Grades (decided by the human 2026-12-20; a ready or draft Exam still follows the Bank).
 - **Exam states**: draft (being built), ready, live (after Play), closed (after Close), published (after Publish). A draft or ready Exam can be edited until Play; after that one way only. Students never see a draft.
 - **Grade** (UI: *nota*): percentage of correct answers over the total number of questions.
 - **Level** (UI: *nivel*): Destacado, En camino or Necesita apoyo, from the average Grade over all closed Exams.

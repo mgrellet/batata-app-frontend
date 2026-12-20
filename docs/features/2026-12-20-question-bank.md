@@ -10,7 +10,7 @@ A teacher keeps the Questions of their Subject in a bank, creates and edits them
 3. The teacher creates a Question with Topic, Instance, kind, statement (text with `$...$` formulas), two to five options (a to e, added and removed with buttons) with the correct one marked, and an optional explanation, and saves it validated. A live preview shows it as the student sees it.
 4. A Question is refused if the statement is empty, if there are fewer than two or any is empty, if topic or instance is empty, or if the correct option is not one of them; the screen says what is missing.
 5. The teacher edits a Question that is not used, or only used by an Exam that is still ready; the Exam shows the edited version.
-6. A Question used by an Exam that is live, closed or published cannot be edited (a published grade never changes afterwards); the screen says why.
+6. A Question used by an Exam that already started can still be edited; that Exam keeps the version it started with (its own copy, taken at Play), so students, grades and reviews do not change. The editor says which started Exams used it. (Replaces the earlier lock, human decision 2026-12-20.)
 7. Questions already used by the seeded Exams are in the bank as validated; the bank also has some not validated.
 8. Only validated Questions can be part of an Exam. (The Exam builder arrives later; for now the rule is stated in `CONTEXT.md` and holds for seeded Exams.)
 
@@ -25,7 +25,7 @@ A teacher keeps the Questions of their Subject in a bank, creates and edits them
 
 ## Design
 - Seed: Questions move to a `bank`; Exams reference them (their shape does not change for the rest of the code). The bank gains Instance and validated.
-- Api: `getBankCatalog(subjectId)` (Topics and Instances), `listBankQuestions(subjectId)`, `getBankQuestion(subjectId, id)`, `saveBankQuestion(subjectId, input, id?)`. New errors: `question-not-found`, `question-locked`, `invalid-question`.
+- Api: `getBankCatalog(subjectId)` (Topics and Instances), `listBankQuestions(subjectId)`, `getBankQuestion(subjectId, id)`, `saveBankQuestion(subjectId, input, id?)`. New errors: `question-not-found`, `invalid-question`.
 - Screens: `/docente/materia/:subjectId/banco`, `/banco/nueva`, `/banco/:questionId`.
 
 ## Slices

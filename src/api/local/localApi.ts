@@ -27,6 +27,8 @@ const MIN_OPTIONS = 2
 
 const BANK_KEY = 'app:v1:bank'
 const EXAMS_KEY = 'app:v1:exams'
+/** The questions of each exam as they were when it started: later edits to the bank do not reach it. */
+const EXAM_QUESTIONS_KEY = 'app:v1:exam-questions'
 const MINUTE = 60_000
 
 type BankEntry = (typeof seed.bank)[number]
@@ -246,10 +248,23 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       if (!bySubject.has(subjectId)) bySubject.set(subjectId, new Map(bankOf(subjectId).map((q) => [q.id, q])))
       return bySubject.get(subjectId)!
     }
+    const storedStatus = readMap<ExamStatus>(EXAM_STATUS_KEY)
+    const frozenQuestions = readMap<unknown>(EXAM_QUESTIONS_KEY)
+    /** Once an exam started it keeps its own copy of the questions (a seeded live one keeps the seed's). */
+    const startedWith = (id: string, base: ExamStatus): BankEntry[] | null | undefined => {
+      const status = storedStatus[id] ?? base
+      if (status === 'draft' || status === 'ready') return undefined
+      const copy = frozenQuestions[id]
+      return Array.isArray(copy) && copy.every(isBankEntry) ? copy : null
+    }
     const seeded = seed.exams.map((e) => ({
       ...e,
       built: false,
-      questions: e.questions.map((q) => bankFor(e.subjectId).get(q.id) ?? q),
+      questions: (() => {
+        const started = startedWith(e.id, e.status)
+        if (started === undefined) return e.questions.map((q) => bankFor(e.subjectId).get(q.id) ?? q)
+        return started ?? e.questions
+      })(),
     }))
     const built = Object.values(readStoredExams()).map((e) => ({
       id: e.id,
@@ -259,7 +274,7 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       status: e.status,
       shuffle: e.shuffle,
       built: true,
-      questions: e.questionIds.flatMap((id) => bankFor(e.subjectId).get(id) ?? []),
+      questions: startedWith(e.id, e.status) ?? e.questionIds.flatMap((id) => bankFor(e.subjectId).get(id) ?? []),
     }))
     return [...seeded, ...built]
   }
@@ -283,7 +298,7 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       explanation: q.explanation,
       validated: q.validated,
       usedIn: users.map((e) => e.title),
-      locked: users.some((e) => !['draft', 'ready'].includes(statusOf(e))),
+      startedIn: users.filter((e) => !['draft', 'ready'].includes(statusOf(e))).map((e) => e.title),
     }
   }
 
@@ -356,7 +371,11 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       const status = statusOf(exam)
       if (status === 'draft') throw new Error('exam-not-ready')
       if (isOver(status)) throw new Error('exam-closed')
-      if (status === 'ready') setStatus(exam, 'live')
+      if (status === 'ready') {
+        // From now on the exam keeps these questions, whatever happens to the bank.
+        writeMap(EXAM_QUESTIONS_KEY, { ...readMap<unknown>(EXAM_QUESTIONS_KEY), [exam.id]: exam.questions })
+        setStatus(exam, 'live')
+      }
       return toSummary(exam, 'live')
     },
 
@@ -553,7 +572,6 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       requireTeacherOf(subjectId)
       const current = questionId ? bankOf(subjectId).find((q) => q.id === questionId) : undefined
       if (questionId && !current) throw new Error('question-not-found')
-      if (current && toBankQuestion(current).locked) throw new Error('question-locked')
       if (!isValidInput(input)) throw new Error('invalid-question')
 
       const stored = readStoredBank()

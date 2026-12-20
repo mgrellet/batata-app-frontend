@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 const LETTERS = ['a', 'b', 'c', 'd', 'e']
 const MIN_OPTIONS = 2
 
-type Loaded = { subjectName: string; catalog: BankCatalog; question: BankQuestion | null }
+type Loaded = { subjectName: string; catalog: BankCatalog; question: BankQuestion | null; loadedFor: string }
 type State = { kind: 'loading' } | { kind: 'denied' } | ({ kind: 'ready' } & Loaded)
 
 const fieldClass =
@@ -30,7 +30,11 @@ export default function QuestionEditorPage() {
           questionId ? api.getBankQuestion(subjectId, questionId) : Promise.resolve(null),
         ])
         const subject = subjects.find((s) => s.id === subjectId)
-        if (active) setState(subject ? { kind: 'ready', subjectName: subject.name, catalog, question } : { kind: 'denied' })
+        if (active) setState(
+            subject
+              ? { kind: 'ready', subjectName: subject.name, catalog, question, loadedFor: `${subjectId}:${questionId ?? 'new'}` }
+              : { kind: 'denied' },
+          )
       } catch {
         if (active) setState({ kind: 'denied' })
       }
@@ -40,7 +44,8 @@ export default function QuestionEditorPage() {
     }
   }, [subjectId, questionId])
 
-  if (state.kind === 'loading') return null
+  // Still showing the previous question while the route has already moved to another one: wait.
+  if (state.kind === 'loading' || (state.kind === 'ready' && state.loadedFor !== `${subjectId}:${questionId ?? 'new'}`)) return null
   if (state.kind === 'denied') {
     return (
       <main className="max-w-4xl p-2">
@@ -48,7 +53,8 @@ export default function QuestionEditorPage() {
       </main>
     )
   }
-  return <Editor subjectId={subjectId} questionId={questionId} {...state} />
+  // The key makes the editor start fresh when the route changes to another question (for example a copy).
+  return <Editor key={`${subjectId}:${questionId ?? 'new'}`} subjectId={subjectId} questionId={questionId} {...state} />
 }
 
 function Editor({
@@ -67,7 +73,6 @@ function Editor({
   const [correct, setCorrect] = useState(question?.correct ?? '')
   const [explanation, setExplanation] = useState(question?.explanation ?? '')
   const [problems, setProblems] = useState<string[]>([])
-  const locked = question?.locked ?? false
 
   const addOption = () => setOptions([...options, ''])
 
@@ -95,12 +100,8 @@ function Editor({
         questionId,
       )
       navigate(`/docente/materia/${subjectId}/banco`)
-    } catch (error) {
-      setProblems([
-        error instanceof Error && error.message === 'question-locked'
-          ? 'Esta pregunta ya se usa en un examen y no se puede cambiar.'
-          : 'No pudimos guardar la pregunta. Probá de nuevo.',
-      ])
+    } catch {
+      setProblems(['No pudimos guardar la pregunta. Probá de nuevo.'])
     }
   }
 
@@ -117,7 +118,7 @@ function Editor({
           <Link to={bankPath} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
             Cancelar
           </Link>
-          <Button size="lg" disabled={locked} onClick={save}>
+          <Button size="lg" onClick={save}>
             Guardar y validar
           </Button>
         </div>
@@ -129,15 +130,15 @@ function Editor({
         </p>
       )}
 
-      {locked && (
-        <p className="mt-4 rounded-[1rem] bg-amber-100 p-4 text-amber-900">
-          <strong>No se puede editar. </strong>Esta pregunta ya se usa en un examen que empezó o terminó; cambiarla
-          alteraría lo que vieron los alumnos.
+      {question && question.startedIn.length > 0 && (
+        <p role="status" className="mt-4 rounded-[1rem] bg-accent p-4 text-primary">
+          <strong>Esta pregunta ya se usó en {question.startedIn.join(', ')}. </strong>Ese examen ya empezó y
+          conserva la versión que tenía: si la cambiás, el cambio vale para los exámenes nuevos.
         </p>
       )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_24rem] lg:items-start">
-        <fieldset disabled={locked} className="flex flex-col gap-5 rounded-[1.5rem] border bg-card p-6">
+        <fieldset className="flex flex-col gap-5 rounded-[1.5rem] border bg-card p-6">
           <div className="grid gap-4 sm:grid-cols-3">
             <label>
               <span className={labelClass}>Tema</span>

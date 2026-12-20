@@ -65,6 +65,38 @@ describe('bank list', () => {
     expect(rows()).toHaveLength(6)
   })
 
+  it('has an Edit button on every row, also for a question of an exam that already started', async () => {
+    await api.signIn(JOSE)
+    renderAt(BANK)
+    await screen.findByRole('table')
+    expect(screen.queryByText('Bloqueada')).not.toBeInTheDocument()
+    // By text, not by role: jsdom crashes computing the names of links that hold KaTeX.
+    for (const [row, id] of [[rows()[0], 'q1'], [rows()[8], 'q9']] as const) {
+      expect(within(row).getByText('Editar').closest('a')).toHaveAttribute('href', `${BANK}/${id}`)
+    }
+  })
+
+  it('opens the question to edit from a question the teacher just created', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    const saved = await api.saveBankQuestion('matematica', {
+      topic: 'T1 · Conjuntos numéricos',
+      instance: '1.er parcial',
+      kind: 'practice',
+      text: 'Pregunta recién creada',
+      options: ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, text: id })),
+      correct: 'a',
+      explanation: '',
+    })
+    renderAt(BANK)
+    const row = (await screen.findByText('Pregunta recién creada')).closest('tr')!
+    await user.click(within(row).getByRole('link', { name: 'Editar' }))
+    expect(await screen.findByRole('heading', { name: 'Editar pregunta' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toHaveValue('Pregunta recién creada')
+    expect(screen.getByRole('button', { name: /guardar y validar/i })).toBeEnabled()
+    expect(saved.id).toBeTruthy()
+  })
+
   it('says so when nothing matches', async () => {
     const user = userEvent.setup()
     await api.signIn(JOSE)
@@ -173,6 +205,29 @@ describe('question editor', () => {
     expect((await api.listBankQuestions('matematica')).at(-1)!.text).toBe('Calculá $\\sqrt{x}$')
   })
 
+  it('edits a question of a started exam, saying that the exam keeps the old version', async () => {
+    const user = userEvent.setup()
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/q1`)
+    await screen.findByRole('heading', { name: 'Editar pregunta' })
+    const notice = screen.getByRole('status')
+    expect(notice).toHaveTextContent('Examen 1 · 1.er parcial')
+    expect(notice).toHaveTextContent('conserva la versión')
+    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toBeEnabled()
+
+    await paste(user, 'Enunciado', 'Texto nuevo de q1')
+    await user.click(screen.getByRole('button', { name: /guardar y validar/i }))
+    await screen.findByRole('heading', { name: 'Banco de preguntas' })
+    expect((await api.getBankQuestion('matematica', 'q1')).text).toMatch(/^Texto nuevo de q1/) // the formula after it stays
+  })
+
+  it('has no notice for a question no started exam uses', async () => {
+    await api.signIn(JOSE)
+    renderAt(`${BANK}/q9`)
+    await screen.findByRole('heading', { name: 'Editar pregunta' })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('edits a question that is not used and keeps its state', async () => {
     const user = userEvent.setup()
     await api.signIn(JOSE)
@@ -187,15 +242,6 @@ describe('question editor', () => {
     await screen.findByRole('heading', { name: 'Banco de preguntas' })
     expect((await api.getBankQuestion('matematica', 'q9')).text).toBe('Enunciado cambiado$y = x^2$ en $x = 1$')
     expect((await api.getBankQuestion('matematica', 'q9')).validated).toBe(true)
-  })
-
-  it('cannot edit a question that a live exam uses', async () => {
-    await api.signIn(JOSE)
-    renderAt(`${BANK}/q1`)
-    await screen.findByRole('heading', { name: 'Editar pregunta' })
-    expect(screen.getByText(/ya se usa en un examen/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /guardar y validar/i })).toBeDisabled()
-    expect(screen.getByRole('textbox', { name: 'Enunciado' })).toBeDisabled()
   })
 
   it('shows an old question with only the two options it has', async () => {

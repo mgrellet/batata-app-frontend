@@ -86,8 +86,8 @@ export interface BankQuestion extends BankQuestionInput {
   validated: boolean
   /** Titles of the exams that use it. */
   usedIn: string[]
-  /** An exam that is not ready uses it, so it cannot change any more. */
-  locked: boolean
+  /** Titles of the exams that use it and already started. They keep the version they started with. */
+  startedIn: string[]
 }
 
 export interface BankCatalog {
@@ -154,7 +154,7 @@ export interface LiveBoard {
 /**
  * The only door screens use to get data. A real HTTP client implements the same interface.
  * Methods reject with an Error whose message is a stable code: 'forbidden', 'exam-not-found',
- * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer', 'question-not-found', 'question-locked', 'invalid-question', 'invalid-exam', 'exam-incomplete', 'question-not-validated', 'exam-not-editable', 'exam-not-ready'.
+ * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer', 'question-not-found', 'invalid-question', 'invalid-exam', 'exam-incomplete', 'question-not-validated', 'exam-not-editable', 'exam-not-ready'.
  */
 export interface Api {
   signIn(email: string): Promise<Session>

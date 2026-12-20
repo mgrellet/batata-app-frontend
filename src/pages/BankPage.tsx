@@ -148,6 +148,7 @@ export default function BankPage() {
                 <TableHead>Tipo</TableHead>
                 <TableHead>Usada en</TableHead>
                 <TableHead>Estado</TableHead>
+                <TableHead className="w-24" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -166,6 +167,14 @@ export default function BankPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={q.validated ? 'success' : 'warning'}>{q.validated ? 'Validada' : 'Sin validar'}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      to={`/docente/materia/${subjectId}/banco/${q.id}`}
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                    >
+                      Editar
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))}
