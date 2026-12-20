@@ -7,7 +7,7 @@ Screens are split by role (teacher, student) and by Subject, and an open Attempt
 
 ## Decision
 - Routing: React Router, installed in `build` ticket 0 (the walking skeleton).
-- Math: KaTeX, installed in slice 2, rendered client-side in one `<Math>` component; no other component calls KaTeX directly.
+- Math: KaTeX, installed in slice 2, rendered client-side in one `<MathText>` component; no other component calls KaTeX directly.
 - Server state and forms: no extra library yet; plain hooks over the `Api` interface (ADR-002). Add one only when a slice shows a concrete need.
 
 ## Alternatives considered

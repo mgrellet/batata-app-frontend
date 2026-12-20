@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { Role } from '@/api'
+import ExamPage from '@/pages/ExamPage'
+import LiveExamPage from '@/pages/LiveExamPage'
 import LoginPage from '@/pages/LoginPage'
 import NotEnrolledPage from '@/pages/NotEnrolledPage'
+import ResultPage from '@/pages/ResultPage'
 import StudentHomePage from '@/pages/StudentHomePage'
+import StudentSubjectPage from '@/pages/StudentSubjectPage'
+import TeacherExamsPage from '@/pages/TeacherExamsPage'
 import TeacherSubjectsPage from '@/pages/TeacherSubjectsPage'
 import { roleHome, useSession } from '@/session-context'
 import { SessionProvider } from './SessionProvider'
@@ -38,10 +43,50 @@ export default function App() {
           }
         />
         <Route
+          path="/alumno/materia/:subjectId"
+          element={
+            <RequireRole role="student">
+              <StudentSubjectPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/alumno/prueba/:examId"
+          element={
+            <RequireRole role="student">
+              <ExamPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/alumno/prueba/:examId/nota"
+          element={
+            <RequireRole role="student">
+              <ResultPage />
+            </RequireRole>
+          }
+        />
+        <Route
           path="/docente"
           element={
             <RequireRole role="teacher">
               <TeacherSubjectsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/docente/materia/:subjectId"
+          element={
+            <RequireRole role="teacher">
+              <TeacherExamsPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/docente/prueba/:examId"
+          element={
+            <RequireRole role="teacher">
+              <LiveExamPage />
             </RequireRole>
           }
         />

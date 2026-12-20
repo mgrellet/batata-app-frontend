@@ -23,6 +23,7 @@ npm run build                # type-check and production build
 - `src/api/`: the only source of data for screens. `types.ts` is the contract, `local/` is the mock (seed data + `localStorage`). Swap the implementation in `src/api/index.ts`.
 - `src/session-context.ts` and `src/SessionProvider.tsx`: current user; the role (teacher, student, not enrolled) comes from the email.
 - `src/pages/`: screens. Routes and role guards are in `src/App.tsx`.
+- `test/`: all tests, outside `src/`, mirroring its layout (`test/api`, `test/pages`, `test/components`), plus `test/setup.ts`. Import app code through the `@/` alias.
 - Domain language: `CONTEXT.md`. Decisions: `docs/adr/`. Feature plans: `docs/features/`. Mockups: `docs/design/`.
 
 ## Configuration

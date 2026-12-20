@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { api } from '@/api'
-import App from './App'
+import App from '@/App'
 
 function renderApp(path = '/') {
   return render(

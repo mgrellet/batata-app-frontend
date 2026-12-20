@@ -2,7 +2,23 @@ import { createLocalApi } from './local/localApi'
 import { seed } from './local/seed'
 import type { Role } from './types'
 
-export type { Api, Role, Session, Subject } from './types'
+export type {
+  Api,
+  AttemptStatus,
+  AttemptView,
+  ExamResult,
+  ExamStatus,
+  ExamSummary,
+  LiveBoard,
+  ReviewItem,
+  Role,
+  RosterEntry,
+  RosterStatus,
+  Session,
+  StudentOption,
+  StudentQuestion,
+  Subject,
+} from './types'
 
 /** The one place that chooses the implementation. Swap for an HTTP client when a backend exists. */
 export const api = createLocalApi(localStorage)

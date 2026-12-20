@@ -11,8 +11,9 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - **Attempt**: one student's run of one Exam. Has answers, a start time and a status. Not "exam" (the Exam is the thing the teacher runs).
 - **Play**: the teacher action that enables an Exam for the enrolled students. No scheduled dates.
 - **Room**: students who have entered the Exam screen before Play ("En la sala"). Mock simulates it.
-- **Close**: the teacher action that ends an Exam. Irreversible.
-- **Publish**: the teacher action that makes grades, correct answers and explanations visible to students, for the whole Exam at once.
+- **Close**: ends an Exam. Irreversible. Done by the teacher, or by itself once every enrolled student has finished (sent, or time ran out).
+- **Publish**: the teacher action that makes grades, correct answers and explanations visible to students, for the whole Exam at once. Only on a closed Exam; irreversible.
+- **Exam states**: ready, live (after Play), closed (after Close), published (after Publish). One way only.
 - **Grade** (UI: *nota*): percentage of correct answers over the total number of questions.
 - **Level** (UI: *nivel*): Destacado, En camino or Necesita apoyo, from the average Grade over all closed Exams.
 - **Did not take** (UI: *no rindió*): enrolled student with no Attempt in a closed Exam. Excluded from averages.
@@ -23,9 +24,11 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - Every answer is saved when chosen. Re-entering resumes the same Attempt; the timer kept running while away; no extra time.
 - When time runs out, the Attempt is submitted automatically with the answers given. The student sees "Se terminó el tiempo" and no Grade.
 - Blank answers count as incorrect. Wrong and blank score the same, no penalty. Submitting is final.
+- An Exam closes by itself as soon as every enrolled student has finished. If someone never started, it stays live until the teacher closes it. Automatic and manual Close have the same effects. (revisable: the human's reading of "all students finished")
 - Close: Attempts in progress are submitted as they stand; students who never started get no Attempt ("did not take"). A closed Exam is never reopened; another Exam is created instead.
 - Until Publish, the student sees no result, and the data sent to the student never contains correct answers or explanations (also in the mock).
-- After Publish, the student sees their Grade, the correct answers and the explanations.
+- The teacher sees every student's Grade as soon as the Exam is closed, before Publish, to decide when to publish.
+- After Publish, the student sees their Grade, the correct answers and the explanations. A student who did not take the Exam sees "no rendiste esta prueba" and no Grade.
 - Question order is shuffled per student when the Exam says so.
 - Level thresholds (unverified, to be configurable): Destacado >= 70 %, En camino 30 % to < 70 %, Necesita apoyo < 30 %.
 - Topics are released to students manually by the teacher; students only see released Topics. Automatic release is a later phase.

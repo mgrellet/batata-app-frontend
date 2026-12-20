@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createLocalApi } from './localApi'
-import { seed } from './seed'
+import { createLocalApi } from '@/api/local/localApi'
+import { seed } from '@/api/local/seed'
 
 const TEACHER = 'jose.m@example.com'
 const STUDENT_TWO_SUBJECTS = 'santiago.paz@example.com'

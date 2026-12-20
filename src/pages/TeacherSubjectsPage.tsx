@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type Subject } from '@/api'
-import { Button } from '@/components/ui/button'
+import { Link } from 'react-router'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { useSession } from '@/session-context'
 
 export default function TeacherSubjectsPage() {
@@ -30,6 +31,13 @@ export default function TeacherSubjectsPage() {
         {subjects?.map((subject) => (
           <li key={subject.id} className="rounded-2xl border bg-card p-5">
             <p className="text-xl font-bold">{subject.name}</p>
+            <Link
+              to={`/docente/materia/${subject.id}`}
+              aria-label={`Entrar a ${subject.name}`}
+              className={buttonVariants({ className: 'mt-3 h-10' })}
+            >
+              Entrar
+            </Link>
           </li>
         ))}
       </ul>

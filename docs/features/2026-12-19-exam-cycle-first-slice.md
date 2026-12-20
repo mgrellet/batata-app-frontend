@@ -1,5 +1,5 @@
 # Exam cycle, first slice
-Status: Working (slice 1 of 4 done)
+Status: Ready for human review in the browser (all four slices built; every criterion has tests)
 
 ## Goal
 A teacher runs one Exam end to end and a student takes it and reviews it, against a mocked backend: prepare, Play, take, submit, Close, Publish, review. Proves the whole product loop before any bank, import, schedule, enrollment or standings screens exist.
@@ -13,7 +13,7 @@ Sources (not edited): `docs/design/` mockups, mainly `Alumno · *`, `Docente · 
 4. The student confirms the start; their timer starts then and counts down. Each chosen answer is saved immediately. Reloading the page resumes the same Attempt with the same answers and the remaining time computed from the original start.
 5. The student can move between questions, mark for review, and open the submit summary (answered, blank, marked). Sending is final. Blank answers count as incorrect.
 6. When the timer reaches zero the Attempt is submitted automatically and the student sees "Se terminó el tiempo" with no Grade.
-7. The teacher closes the Exam: in-progress Attempts are submitted as they stand, students who never started get no Attempt (shown as "no rindió"), and the Exam cannot be reopened.
+7. The teacher closes the Exam, or it closes by itself once every enrolled student has finished (sent, or time ran out; someone who never started keeps it live): in-progress Attempts are submitted as they stand, students who never started get no Attempt (shown as "no rindió"), and the Exam cannot be reopened.
 8. The teacher publishes: the student then sees their Grade (percentage) and a review (all / incorrect / blank) with their answer, the correct one and the explanation. Before publish, nothing the mock API returns to the student contains correct answers or explanations.
 
 ## Rules and edge cases
@@ -37,9 +37,13 @@ Sources (not edited): `docs/design/` mockups, mainly `Alumno · *`, `Docente · 
 
 ## Slices
 - [x] 1 (AFK) Walking skeleton, `build` ticket 0: mock API and seed data, tests proving the gate, mock sign-in routing by role, "not enrolled" screen. Done 2026-12-20: criterion 1 met; `verify.sh` exit 0 with 16 tests; gate proven (broken test gave exit 1, reverted gave exit 0).
-- [ ] 2 (AFK) Student takes an Exam: criteria 3 to 6, timer and resume rules covered by tests first.
-- [ ] 3 (AFK) Teacher live screen: criteria 2, 3 and 7 (Play, Close).
-- [ ] 4 (HITL) Publish and review: criterion 8, including the no-leak test on the student payload.
+- [x] 2a (AFK) Student attempt logic in the mock API, no screens: `getLiveExam`, `startAttempt`, `getAttempt`, `saveAnswer`, `setMarked`, `submitAttempt`; deadline from stored start, auto-close on read, per-student stable shuffle, student payload without correct answers. Done 2026-12-20: 26 new tests, `verify.sh` exit 0 with 42 tests; mutation-checked the no-leak rule and the deadline boundary (`>=`). Always shuffles for now: the exam's shuffle flag arrives with the exam builder.
+- [ ] 2b (HITL) Student screens: subject (waiting / enter), confirm start, take exam with countdown and mark-for-review, submit summary, sent and time-up screens. Adds KaTeX (`<MathText>` component, ADR-003). Reviewed in the browser with the human.
+  Built 2026-12-20: 14 UI tests and 4 `MathText` tests, `verify.sh` exit 0 with 62 tests, `npm run build` ok; mutation-checked auto-expiry and answer saving. Also added `getExam(examId)` to the Api. **Still open: the human reviews it in the browser (layout, phone/tablet/laptop, formulas).** Known: the JS bundle is 580 kB because of KaTeX (lazy-load it later if it matters); answers sent in very quick succession are applied in arrival order, which is fine for the instant mock but needs a look with HTTP.
+- [x] 3a (AFK) Teacher side of the mock API, no screens: `listExams`, `playExam`, `closeExam`, `getLiveBoard`, plus the student's `enterRoom`; exam state (ready, live, closed) and the room kept in storage; roster statuses not-entered, in-room, in-progress, submitted, did-not-take. Done 2026-12-20: 17 new tests, `verify.sh` exit 0 with 79 tests; mutation-checked Close, teacher authorization and no reopening. Seed gains a second teacher (Lucía R., Geografía) to test that a teacher cannot manage another's subject.
+- [ ] 3b (HITL, built, awaiting browser review) Teacher screens: exam list of a subject, live screen (Play, room counter, student list refreshed by polling every 3 s, Close with confirmation); student screens call `enterRoom` while waiting. Reviewed in the browser with the human.
+  Built 2026-12-20: exam list per subject, live screen (Play, room counter, student list refreshed every 3 s, Close with an inline confirmation instead of a dialog), student waiting screen enters the room and turns into the start screen by itself, "ya terminó" for late arrivals. 11 new UI tests; `verify.sh` exit 0 with 90 tests; mutation-checked room entry and the waiting poll. Tests moved to `test/` outside `src/` at the human's request. **Still open: the human reviews both teacher and student screens in the browser.**
+- [x] 4 (HITL, built, awaiting browser review) Publish and review: criterion 8, including the no-leak test on the student payload. Built 2026-12-20: `publishExam`, `getResult`, `listPublishedExams` in the Api; exam state gains `published`; the teacher sees each student's grade once the exam is closed and publishes with a confirmation; the student sees grade, counts and a review (Todas / Incorrectas / En blanco, own answer next to the correct one, explanation); did-not-take sees a message. 23 new tests; `verify.sh` exit 0 with 120 tests; mutation-checked no result before publish, publish only when closed, and the grade formula.
 
 ## Decisions and notes
 - 2026-12-19: first slice is the full loop (human). Timer, resume, close, grade and level rules decided in grill, see `CONTEXT.md`.
