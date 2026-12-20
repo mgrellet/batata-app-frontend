@@ -20,6 +20,7 @@
     "cn": "^0.4.0",
     "katex": "^0.19.1",
     "lucide-react": "^1.94.0",
+    "mathlive": "^0.111.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.8",
