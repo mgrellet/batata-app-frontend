@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import type { Role } from '@/api'
+import BankPage from '@/pages/BankPage'
+import ExamBuilderPage from '@/pages/ExamBuilderPage'
 import ExamPage from '@/pages/ExamPage'
 import LiveExamPage from '@/pages/LiveExamPage'
 import LoginPage from '@/pages/LoginPage'
 import NotEnrolledPage from '@/pages/NotEnrolledPage'
+import QuestionEditorPage from '@/pages/QuestionEditorPage'
 import ResultPage from '@/pages/ResultPage'
+import TeacherShell from '@/pages/TeacherShell'
 import StudentHomePage from '@/pages/StudentHomePage'
 import StudentSubjectPage from '@/pages/StudentSubjectPage'
 import TeacherExamsPage from '@/pages/TeacherExamsPage'
@@ -67,29 +71,21 @@ export default function App() {
           }
         />
         <Route
-          path="/docente"
           element={
             <RequireRole role="teacher">
-              <TeacherSubjectsPage />
+              <TeacherShell />
             </RequireRole>
           }
-        />
-        <Route
-          path="/docente/materia/:subjectId"
-          element={
-            <RequireRole role="teacher">
-              <TeacherExamsPage />
-            </RequireRole>
-          }
-        />
-        <Route
-          path="/docente/prueba/:examId"
-          element={
-            <RequireRole role="teacher">
-              <LiveExamPage />
-            </RequireRole>
-          }
-        />
+        >
+          <Route path="/docente" element={<TeacherSubjectsPage />} />
+          <Route path="/docente/materia/:subjectId" element={<TeacherExamsPage />} />
+          <Route path="/docente/materia/:subjectId/banco" element={<BankPage />} />
+          <Route path="/docente/materia/:subjectId/banco/nueva" element={<QuestionEditorPage />} />
+          <Route path="/docente/materia/:subjectId/banco/:questionId" element={<QuestionEditorPage />} />
+          <Route path="/docente/materia/:subjectId/examen/nuevo" element={<ExamBuilderPage />} />
+          <Route path="/docente/materia/:subjectId/examen/:examId" element={<ExamBuilderPage />} />
+          <Route path="/docente/prueba/:examId" element={<LiveExamPage />} />
+        </Route>
         <Route
           path="/no-inscripto"
           element={

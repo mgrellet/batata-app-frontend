@@ -13,8 +13,11 @@ export interface Subject {
   teacherName: string
 }
 
-/** ready -> live (Play) -> closed (Close, by the teacher or by itself) -> published (Publish). One way only. */
-export type ExamStatus = 'ready' | 'live' | 'closed' | 'published'
+/**
+ * draft (being built) -> ready -> live (Play) -> closed (Close, by the teacher or by itself) -> published (Publish).
+ * One way only after ready; a draft or ready exam can still be edited.
+ */
+export type ExamStatus = 'draft' | 'ready' | 'live' | 'closed' | 'published'
 
 export interface ExamSummary {
   id: string
@@ -22,6 +25,26 @@ export interface ExamSummary {
   title: string
   durationMinutes: number
   questionCount: number
+  status: ExamStatus
+  /** Made in the builder, so the teacher can edit it until Play. */
+  built: boolean
+}
+
+/** What the teacher types in the builder. */
+export interface ExamInput {
+  title: string
+  instance: string
+  durationMinutes: number
+  /** How many questions the exam must have to be left ready. */
+  quantity: number
+  /** Each student gets their own order when true; the exam's order when false. */
+  shuffle: boolean
+  questionIds: string[]
+}
+
+export interface ExamDraft extends ExamInput {
+  id: string
+  subjectId: string
   status: ExamStatus
 }
 
@@ -32,14 +55,44 @@ export interface StudentOption {
   text: string
 }
 
+export type QuestionKind = 'theory' | 'practice'
+
 /** What a student may see of a question. It never has the correct option or the explanation. */
 export interface StudentQuestion {
   id: string
   topic: string
-  kind: 'theory' | 'practice'
+  kind: QuestionKind
   /** May contain LaTeX between $...$. */
   text: string
   options: StudentOption[]
+}
+
+/** What the teacher types in the editor. */
+export interface BankQuestionInput {
+  topic: string
+  instance: string
+  kind: QuestionKind
+  text: string
+  /** Exactly five, a to e. */
+  options: StudentOption[]
+  /** Id of the right option. */
+  correct: string
+  explanation: string
+}
+
+/** A question of the bank. Teacher-only: it carries the correct option and the explanation. */
+export interface BankQuestion extends BankQuestionInput {
+  id: string
+  validated: boolean
+  /** Titles of the exams that use it. */
+  usedIn: string[]
+  /** An exam that is not ready uses it, so it cannot change any more. */
+  locked: boolean
+}
+
+export interface BankCatalog {
+  topics: string[]
+  instances: string[]
 }
 
 export type AttemptStatus = 'in-progress' | 'submitted' | 'timed-out'
@@ -101,7 +154,7 @@ export interface LiveBoard {
 /**
  * The only door screens use to get data. A real HTTP client implements the same interface.
  * Methods reject with an Error whose message is a stable code: 'forbidden', 'exam-not-found',
- * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer'.
+ * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer', 'question-not-found', 'question-locked', 'invalid-question', 'invalid-exam', 'exam-incomplete', 'question-not-validated', 'exam-not-editable', 'exam-not-ready'.
  */
 export interface Api {
   signIn(email: string): Promise<Session>
@@ -121,6 +174,17 @@ export interface Api {
   closeExam(examId: string): Promise<ExamSummary>
   /** Teacher: Publish. Makes grades, correct answers and explanations visible to the students. Only a closed exam; irreversible. */
   publishExam(examId: string): Promise<ExamSummary>
+  /** Teacher: an exam made in the builder, to edit it. */
+  getExamDraft(examId: string): Promise<ExamDraft>
+  /** Teacher: create an exam, or edit one until Play. `ready` leaves it ready to play; it needs the full quantity of questions. */
+  saveExam(subjectId: string, input: ExamInput, options: { examId?: string; ready: boolean }): Promise<ExamSummary>
+  /** Teacher: the options offered by the editor for a subject. */
+  getBankCatalog(subjectId: string): Promise<BankCatalog>
+  /** Teacher: every question of the subject's bank. */
+  listBankQuestions(subjectId: string): Promise<BankQuestion[]>
+  getBankQuestion(subjectId: string, questionId: string): Promise<BankQuestion>
+  /** Teacher: create a question, or edit one if an id is given. It is saved validated. */
+  saveBankQuestion(subjectId: string, input: BankQuestionInput, questionId?: string): Promise<BankQuestion>
   /** Teacher: the exam and where each enrolled student stands. */
   getLiveBoard(examId: string): Promise<LiveBoard>
 

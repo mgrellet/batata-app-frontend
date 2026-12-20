@@ -2,6 +2,11 @@ import type {
   Api,
   AttemptStatus,
   AttemptView,
+  BankCatalog,
+  BankQuestion,
+  BankQuestionInput,
+  ExamDraft,
+  ExamInput,
   ExamResult,
   ExamStatus,
   ExamSummary,
@@ -17,9 +22,45 @@ const SESSION_KEY = 'app:v1:session'
 const ATTEMPTS_KEY = 'app:v1:attempts'
 const EXAM_STATUS_KEY = 'app:v1:exam-status'
 const ROOM_KEY = 'app:v1:room'
+const BANK_KEY = 'app:v1:bank'
+const EXAMS_KEY = 'app:v1:exams'
 const MINUTE = 60_000
 
-type SeedExam = (typeof seed.exams)[number]
+type BankEntry = (typeof seed.bank)[number]
+
+/** An exam as the API works with it: its questions already resolved from the bank. */
+interface SeedExam {
+  id: string
+  subjectId: string
+  title: string
+  durationMinutes: number
+  /** Where it starts; Play, Close and Publish live in storage. */
+  status: Extract<ExamStatus, 'draft' | 'ready' | 'live'>
+  shuffle: boolean
+  questions: BankEntry[]
+  /** Made in the builder (and so editable until Play). */
+  built: boolean
+}
+
+/** What the builder saves; questions are kept by id. */
+interface StoredExam {
+  id: string
+  subjectId: string
+  title: string
+  instance: string
+  durationMinutes: number
+  quantity: number
+  shuffle: boolean
+  questionIds: string[]
+  status: 'draft' | 'ready'
+}
+
+const isBankEntry = (value: unknown): value is BankEntry =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as BankEntry).id === 'string' &&
+  typeof (value as BankEntry).subjectId === 'string' &&
+  Array.isArray((value as BankEntry).options)
 
 interface StoredAttempt {
   examId: string
@@ -57,6 +98,7 @@ const toSummary = (exam: SeedExam, status: ExamStatus): ExamSummary => ({
   durationMinutes: exam.durationMinutes,
   questionCount: exam.questions.length,
   status,
+  built: exam.built,
 })
 
 /** Field by field on purpose: whatever else a seed question has (correct, explanation) cannot leak. */
@@ -176,11 +218,80 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
     return session
   }
 
+  /** Questions the teacher created or edited, by `subject:id`. The seed is never modified. */
+  const readStoredBank = () => readMap<BankEntry>(BANK_KEY)
+
+  /** The bank of a subject as it is now: seed questions with their edits, then the created ones. */
+  const bankOf = (subjectId: string): BankEntry[] => {
+    const stored = readStoredBank()
+    const fromSeed = seed.bank
+      .filter((q) => q.subjectId === subjectId)
+      .map((q) => (isBankEntry(stored[`${subjectId}:${q.id}`]) ? stored[`${subjectId}:${q.id}`] : q))
+    const seedIds = new Set(fromSeed.map((q) => q.id))
+    const created = Object.values(stored).filter(
+      (q) => isBankEntry(q) && q.subjectId === subjectId && !seedIds.has(q.id),
+    )
+    return [...fromSeed, ...created]
+  }
+
+  const readStoredExams = (): Record<string, StoredExam> => readMap<StoredExam>(EXAMS_KEY)
+
+  /** Seeded exams, then the ones built by teachers. Questions come from the bank as it is now. */
+  const allExams = (): SeedExam[] => {
+    const bySubject = new Map<string, Map<string, BankEntry>>()
+    const bankFor = (subjectId: string) => {
+      if (!bySubject.has(subjectId)) bySubject.set(subjectId, new Map(bankOf(subjectId).map((q) => [q.id, q])))
+      return bySubject.get(subjectId)!
+    }
+    const seeded = seed.exams.map((e) => ({
+      ...e,
+      built: false,
+      questions: e.questions.map((q) => bankFor(e.subjectId).get(q.id) ?? q),
+    }))
+    const built = Object.values(readStoredExams()).map((e) => ({
+      id: e.id,
+      subjectId: e.subjectId,
+      title: e.title,
+      durationMinutes: e.durationMinutes,
+      status: e.status,
+      shuffle: e.shuffle,
+      built: true,
+      questions: e.questionIds.flatMap((id) => bankFor(e.subjectId).get(id) ?? []),
+    }))
+    return [...seeded, ...built]
+  }
+
   const findExam = (examId: string): SeedExam => {
-    const exam = seed.exams.find((e) => e.id === examId)
+    const exam = allExams().find((e) => e.id === examId)
     if (!exam) throw new Error('exam-not-found')
     return exam
   }
+
+  const toBankQuestion = (q: BankEntry): BankQuestion => {
+    const users = allExams().filter((e) => e.subjectId === q.subjectId && e.questions.some((x) => x.id === q.id))
+    return {
+      id: q.id,
+      topic: q.topic,
+      instance: q.instance,
+      kind: q.kind,
+      text: q.text,
+      options: q.options.map(({ id, text }) => ({ id, text })),
+      correct: q.correct,
+      explanation: q.explanation,
+      validated: q.validated,
+      usedIn: users.map((e) => e.title),
+      locked: users.some((e) => !['draft', 'ready'].includes(statusOf(e))),
+    }
+  }
+
+  const isValidInput = (input: BankQuestionInput) =>
+    input.text.trim() !== '' &&
+    input.topic.trim() !== '' &&
+    input.instance.trim() !== '' &&
+    (input.kind === 'theory' || input.kind === 'practice') &&
+    input.options.length === 5 &&
+    input.options.every((o, i) => o.id === 'abcde'[i] && o.text.trim() !== '') &&
+    input.options.some((o) => o.id === input.correct)
 
   /** Loads the caller's attempt and closes it if its time is over. Only students of the exam's subject. */
   const loadAttempt = (examId: string) => {
@@ -231,13 +342,16 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
 
     async listExams(subjectId) {
       requireTeacherOf(subjectId)
-      return seed.exams.filter((e) => e.subjectId === subjectId).map((e) => toSummary(e, statusOf(e)))
+      return allExams()
+        .filter((e) => e.subjectId === subjectId)
+        .map((e) => toSummary(e, statusOf(e)))
     },
 
     async playExam(examId) {
       const exam = findExam(examId)
       requireTeacherOf(exam.subjectId)
       const status = statusOf(exam)
+      if (status === 'draft') throw new Error('exam-not-ready')
       if (isOver(status)) throw new Error('exam-closed')
       if (status === 'ready') setStatus(exam, 'live')
       return toSummary(exam, 'live')
@@ -297,6 +411,7 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
     async enterRoom(examId) {
       const exam = findExam(examId)
       const student = requireEnrolledStudent(exam.subjectId)
+      if (statusOf(exam) === 'draft') throw new Error('exam-not-found')
       if (isOver(statusOf(exam))) return
       const room = readMap<string[]>(ROOM_KEY)
       const present = room[examId] ?? []
@@ -335,20 +450,135 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
 
     async listPublishedExams(subjectId) {
       requireEnrolledStudent(subjectId)
-      return seed.exams
+      return allExams()
         .filter((e) => e.subjectId === subjectId && statusOf(e) === 'published')
         .map((e) => toSummary(e, 'published'))
+    },
+
+    async getExamDraft(examId) {
+      const exam = findExam(examId)
+      requireTeacherOf(exam.subjectId)
+      const stored = readStoredExams()[examId]
+      if (!stored) throw new Error('exam-not-editable')
+      const draft: ExamDraft = {
+        id: stored.id,
+        subjectId: stored.subjectId,
+        title: stored.title,
+        instance: stored.instance,
+        durationMinutes: stored.durationMinutes,
+        quantity: stored.quantity,
+        shuffle: stored.shuffle,
+        questionIds: [...stored.questionIds],
+        status: statusOf(exam),
+      }
+      return draft
+    },
+
+    async saveExam(subjectId, input: ExamInput, options) {
+      requireTeacherOf(subjectId)
+      const storedExams = readStoredExams()
+      if (options.examId) {
+        const existing = allExams().find((e) => e.id === options.examId && e.subjectId === subjectId)
+        if (!existing) throw new Error('exam-not-found')
+        if (!storedExams[existing.id] || !['draft', 'ready'].includes(statusOf(existing))) {
+          throw new Error('exam-not-editable')
+        }
+      }
+
+      const ids = input.questionIds
+      const wholeNumber = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0
+      if (
+        typeof input.title !== 'string' ||
+        input.title.trim() === '' ||
+        typeof input.instance !== 'string' ||
+        input.instance.trim() === '' ||
+        !wholeNumber(input.durationMinutes) ||
+        !wholeNumber(input.quantity) ||
+        !Array.isArray(ids) ||
+        new Set(ids).size !== ids.length ||
+        ids.length > input.quantity
+      ) {
+        throw new Error('invalid-exam')
+      }
+      const bank = new Map(bankOf(subjectId).map((q) => [q.id, q]))
+      if (ids.some((id) => !bank.has(id))) throw new Error('invalid-exam')
+      if (ids.some((id) => !bank.get(id)!.validated)) throw new Error('question-not-validated')
+      if (options.ready && ids.length !== input.quantity) throw new Error('exam-incomplete')
+
+      const taken = Object.keys(storedExams).map((key) => Number(/^x(\d+)$/.exec(key)?.[1] ?? 0))
+      const id = options.examId ?? `x${Math.max(0, ...taken) + 1}`
+      const record: StoredExam = {
+        id,
+        subjectId,
+        title: input.title.trim(),
+        instance: input.instance.trim(),
+        durationMinutes: input.durationMinutes,
+        quantity: input.quantity,
+        shuffle: input.shuffle === true,
+        questionIds: [...ids],
+        status: options.ready ? 'ready' : 'draft',
+      }
+      writeMap(EXAMS_KEY, { ...storedExams, [id]: record })
+      return toSummary(findExam(id), statusOf(findExam(id)))
+    },
+
+    async getBankCatalog(subjectId) {
+      requireTeacherOf(subjectId)
+      const catalog = seed.catalogs[subjectId] ?? { topics: [], instances: ['1.er parcial', '2.º parcial'] }
+      const result: BankCatalog = { topics: [...catalog.topics], instances: [...catalog.instances] }
+      return result
+    },
+
+    async listBankQuestions(subjectId) {
+      requireTeacherOf(subjectId)
+      return bankOf(subjectId).map(toBankQuestion)
+    },
+
+    async getBankQuestion(subjectId, questionId) {
+      requireTeacherOf(subjectId)
+      const question = bankOf(subjectId).find((q) => q.id === questionId)
+      if (!question) throw new Error('question-not-found')
+      return toBankQuestion(question)
+    },
+
+    async saveBankQuestion(subjectId, input, questionId) {
+      requireTeacherOf(subjectId)
+      const current = questionId ? bankOf(subjectId).find((q) => q.id === questionId) : undefined
+      if (questionId && !current) throw new Error('question-not-found')
+      if (current && toBankQuestion(current).locked) throw new Error('question-locked')
+      if (!isValidInput(input)) throw new Error('invalid-question')
+
+      const stored = readStoredBank()
+      const taken = Object.values(stored)
+        .filter((q) => isBankEntry(q) && q.subjectId === subjectId)
+        .map((q) => Number(/^n(\d+)$/.exec(q.id)?.[1] ?? 0))
+      const id = current?.id ?? `n${Math.max(0, ...taken) + 1}`
+      const entry: BankEntry = {
+        id,
+        subjectId,
+        topic: input.topic.trim(),
+        instance: input.instance.trim(),
+        kind: input.kind,
+        text: input.text,
+        options: input.options.map(({ id: optionId, text }) => ({ id: optionId, text })),
+        correct: input.correct,
+        explanation: input.explanation,
+        validated: true,
+      }
+      writeMap(BANK_KEY, { ...stored, [`${subjectId}:${id}`]: entry })
+      return toBankQuestion(entry)
     },
 
     async getExam(examId) {
       const exam = findExam(examId)
       requireEnrolledStudent(exam.subjectId)
+      if (statusOf(exam) === 'draft') throw new Error('exam-not-found')
       return toSummary(exam, statusOf(exam))
     },
 
     async getLiveExam(subjectId) {
       requireEnrolledStudent(subjectId)
-      const live = seed.exams.find((e) => e.subjectId === subjectId && statusOf(e) === 'live')
+      const live = allExams().find((e) => e.subjectId === subjectId && statusOf(e) === 'live')
       return live ? toSummary(live, 'live') : null
     },
 
@@ -361,10 +591,12 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
         studentEmail: student.email,
         startedAt: now(),
         status: 'in-progress',
-        order: shuffleWithSeed(
-          exam.questions.map((q) => q.id),
-          key,
-        ),
+        order: exam.shuffle
+          ? shuffleWithSeed(
+              exam.questions.map((q) => q.id),
+              key,
+            )
+          : exam.questions.map((q) => q.id),
         answers: {},
         marked: [],
       }

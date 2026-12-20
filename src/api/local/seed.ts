@@ -12,7 +12,11 @@ interface SeedSubject extends Subject {
 
 interface SeedQuestion {
   id: string
+  /** Ids repeat across subjects; a question is identified by subject and id. */
+  subjectId: string
   topic: string
+  instance: string
+  validated: boolean
   kind: 'theory' | 'practice'
   text: string
   options: { id: string; text: string }[]
@@ -28,6 +32,8 @@ interface SeedExam {
   durationMinutes: number
   /** Where the exam starts; the state that changes lives in storage. */
   status: Extract<ExamStatus, 'ready' | 'live'>
+  /** Each student gets their own order of the questions. */
+  shuffle: boolean
   questions: SeedQuestion[]
 }
 
@@ -71,16 +77,12 @@ const subjects: SeedSubject[] = [
   subject('geografia', 'Geografía', [], teachers[1]),
 ]
 
-const exams: SeedExam[] = [
-  {
-    id: 'mat-prueba-1',
-    subjectId: 'matematica',
-    title: 'Prueba 1 · 1.er parcial',
-    durationMinutes: 90,
-    status: 'live',
-    questions: [
+const bank: SeedQuestion[] = [
       {
         id: 'q1',
+        subjectId: 'matematica',
+        instance: '1.er parcial',
+        validated: true,
         topic: 'T4 · Límites',
         kind: 'practice',
         text: 'Calculá el siguiente límite: $\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2}$',
@@ -97,6 +99,9 @@ const exams: SeedExam[] = [
       },
       {
         id: 'q2',
+        subjectId: 'matematica',
+        instance: '2.º parcial',
+        validated: true,
         topic: 'T5 · Derivadas',
         kind: 'practice',
         text: 'Derivá $f(x) = x^3 \\sin x$',
@@ -112,6 +117,9 @@ const exams: SeedExam[] = [
       },
       {
         id: 'q3',
+        subjectId: 'matematica',
+        instance: '2.º parcial',
+        validated: true,
         topic: 'T5 · Derivadas',
         kind: 'theory',
         text: 'Verdadero o falso: toda función continua es derivable.',
@@ -124,6 +132,9 @@ const exams: SeedExam[] = [
       },
       {
         id: 'q4',
+        subjectId: 'matematica',
+        instance: '2.º parcial',
+        validated: true,
         topic: 'T6 · Integrales',
         kind: 'practice',
         text: 'Calculá $\\int (2x + 3)\\,dx$',
@@ -139,6 +150,9 @@ const exams: SeedExam[] = [
       },
       {
         id: 'q5',
+        subjectId: 'matematica',
+        instance: '2.º parcial',
+        validated: true,
         topic: 'T6 · Integrales',
         kind: 'theory',
         text: 'La integral indefinida de una función es...',
@@ -153,6 +167,9 @@ const exams: SeedExam[] = [
       },
       {
         id: 'q6',
+        subjectId: 'matematica',
+        instance: '1.er parcial',
+        validated: true,
         topic: 'T4 · Límites',
         kind: 'practice',
         text: 'Hallá $\\lim_{x \\to \\infty} \\frac{1}{x}$',
@@ -165,17 +182,83 @@ const exams: SeedExam[] = [
         correct: 'b',
         explanation: 'El denominador crece sin límite, así que el cociente tiende a 0.',
       },
-    ],
-  },
-  {
-    id: 'fis-prueba-1',
-    subjectId: 'fisica',
-    title: 'Prueba 1 · 1.er parcial',
-    durationMinutes: 60,
-    status: 'ready',
-    questions: [
+      {
+        id: 'q7',
+        subjectId: 'matematica',
+        topic: 'T1 · Conjuntos numéricos',
+        instance: '1.er parcial',
+        validated: true,
+        kind: 'theory',
+        text: 'Un número es racional si puede escribirse como...',
+        options: [
+          { id: 'a', text: 'una raíz cuadrada' },
+          { id: 'b', text: 'un cociente de dos enteros con denominador distinto de cero' },
+          { id: 'c', text: 'un decimal infinito' },
+          { id: 'd', text: 'un número negativo' },
+          { id: 'e', text: 'un número primo' },
+        ],
+        correct: 'b',
+        explanation: 'Racional significa que se puede escribir como $a/b$ con $a, b$ enteros y $b \\neq 0$.',
+      },
+      {
+        id: 'q8',
+        subjectId: 'matematica',
+        topic: 'T2 · Ecuaciones',
+        instance: '1.er parcial',
+        validated: true,
+        kind: 'practice',
+        text: 'Resolvé la inecuación $3x - 5 < 2x + 4$',
+        options: [
+          { id: 'a', text: '$x < 9$' },
+          { id: 'b', text: '$x > 9$' },
+          { id: 'c', text: '$x < 1$' },
+          { id: 'd', text: '$x > 1$' },
+          { id: 'e', text: '$x < -9$' },
+        ],
+        correct: 'a',
+        explanation: 'Pasá las $x$ a un lado: $3x - 2x < 4 + 5$, es decir $x < 9$.',
+      },
+      {
+        id: 'q9',
+        subjectId: 'matematica',
+        topic: 'T5 · Derivadas',
+        instance: '2.º parcial',
+        validated: false,
+        kind: 'practice',
+        text: 'Hallá la recta tangente a $y = x^2$ en $x = 1$',
+        options: [
+          { id: 'a', text: '$y = 2x - 1$' },
+          { id: 'b', text: '$y = x$' },
+          { id: 'c', text: '$y = 2x + 1$' },
+          { id: 'd', text: '$y = x - 1$' },
+          { id: 'e', text: '$y = 1$' },
+        ],
+        correct: 'a',
+        explanation: 'La derivada en 1 vale 2 y la recta pasa por $(1, 1)$.',
+      },
+      {
+        id: 'q10',
+        subjectId: 'matematica',
+        topic: 'T6 · Integrales',
+        instance: '2.º parcial',
+        validated: false,
+        kind: 'practice',
+        text: 'Calculá el área bajo $y = x$ entre 0 y 2',
+        options: [
+          { id: 'a', text: '$1$' },
+          { id: 'b', text: '$2$' },
+          { id: 'c', text: '$4$' },
+          { id: 'd', text: '$3$' },
+          { id: 'e', text: '$0$' },
+        ],
+        correct: 'b',
+        explanation: '$\\int_0^2 x\\,dx = 2$.',
+      },
       {
         id: 'q1',
+        subjectId: 'fisica',
+        instance: '1.er parcial',
+        validated: true,
         topic: 'T1 · Cinemática',
         kind: 'theory',
         text: 'En un MRU la aceleración es...',
@@ -186,8 +269,46 @@ const exams: SeedExam[] = [
         correct: 'b',
         explanation: 'Velocidad constante implica aceleración nula.',
       },
+]
+
+const pick = (subjectId: string, ids: string[]): SeedQuestion[] =>
+  ids.map((id) => bank.find((q) => q.subjectId === subjectId && q.id === id)!)
+
+/** What the editor offers per subject (topics are provisional until the schedule exists). */
+const catalogs: Record<string, { topics: string[]; instances: string[] }> = {
+  matematica: {
+    topics: [
+      'T1 · Conjuntos numéricos',
+      'T2 · Ecuaciones',
+      'T3 · Funciones',
+      'T4 · Límites',
+      'T5 · Derivadas',
+      'T6 · Integrales',
     ],
+    instances: ['1.er parcial', '2.º parcial'],
+  },
+  fisica: { topics: ['T1 · Cinemática', 'T2 · Dinámica'], instances: ['1.er parcial', '2.º parcial'] },
+}
+
+const exams: SeedExam[] = [
+  {
+    id: 'mat-prueba-1',
+    subjectId: 'matematica',
+    title: 'Prueba 1 · 1.er parcial',
+    durationMinutes: 90,
+    status: 'live',
+    shuffle: true,
+    questions: pick('matematica', ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']),
+  },
+  {
+    id: 'fis-prueba-1',
+    subjectId: 'fisica',
+    title: 'Prueba 1 · 1.er parcial',
+    durationMinutes: 60,
+    status: 'ready',
+    shuffle: true,
+    questions: pick('fisica', ['q1']),
   },
 ]
 
-export const seed = { teachers, students, notEnrolled, subjects, exams }
+export const seed = { teachers, students, notEnrolled, subjects, exams, bank, catalogs }
