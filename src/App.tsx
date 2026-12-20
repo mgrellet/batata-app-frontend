@@ -4,6 +4,7 @@ import type { Role } from '@/api'
 import BankPage from '@/pages/BankPage'
 import ExamBuilderPage from '@/pages/ExamBuilderPage'
 import ExamPage from '@/pages/ExamPage'
+import ImportPage from '@/pages/ImportPage'
 import LiveExamPage from '@/pages/LiveExamPage'
 import LoginPage from '@/pages/LoginPage'
 import NotEnrolledPage from '@/pages/NotEnrolledPage'
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="/docente/materia/:subjectId" element={<TeacherExamsPage />} />
           <Route path="/docente/materia/:subjectId/banco" element={<BankPage />} />
           <Route path="/docente/materia/:subjectId/banco/nueva" element={<QuestionEditorPage />} />
+          <Route path="/docente/materia/:subjectId/banco/importar" element={<ImportPage />} />
           <Route path="/docente/materia/:subjectId/banco/:questionId" element={<QuestionEditorPage />} />
           <Route path="/docente/materia/:subjectId/examen/nuevo" element={<ExamBuilderPage />} />
           <Route path="/docente/materia/:subjectId/examen/:examId" element={<ExamBuilderPage />} />

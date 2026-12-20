@@ -1,3 +1,4 @@
+import { buildDocx, frac, math, para, run } from '../lib/docx/buildDocx'
 import { expect, test, type Page } from '@playwright/test'
 
 /**
@@ -115,5 +116,33 @@ test('formula field works with the real MathLive', async ({ page }, info) => {
   await field.pressSequentially('x^2+1')
   await expect.poll(() => field.evaluate((el) => (el as HTMLElement & { value: string }).value)).toContain('x^2')
   await shot('33-docente-editor-formula')
+})
+
+test('import from Word reads a real .docx in the browser', async ({ page }, info) => {
+  const shot = (name: string) => page.screenshot({ path: `e2e-screens/${info.project.name}/${name}.png`, fullPage: true })
+  await signInAs(page, JOSE)
+  await page.goto('/docente/materia/matematica/banco/importar')
+  const file = buildDocx([
+    para('1 - El valor de ', math(frac('111', '350')), ' es:'),
+    para('a) 3'),
+    para('b) ', run('4', { b: true })),
+    para('c) 5'),
+    para('d) 6'),
+    para('e) 7'),
+    para('2 - La capital de Francia es:'),
+    para('a) Roma'),
+    para('b) París'),
+    para('c) Madrid'),
+    para('d) Lima'),
+    para('e) Quito'),
+  ])
+  await page.getByLabel(/archivo word/i).setInputFiles({
+    name: 'Matematica_1er_parcial.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: Buffer.from(file),
+  })
+  await expect(page.getByText('2 preguntas detectadas')).toBeVisible()
+  await expect(page.locator('.katex').first()).toBeVisible()
+  await shot('34-docente-importar-word')
 })
 

@@ -86,9 +86,14 @@ export default function BankPage() {
           <h1 className="text-3xl font-bold">Banco de preguntas</h1>
           <p className="text-muted-foreground">{subjectName}</p>
         </div>
-        <Link to={`/docente/materia/${subjectId}/banco/nueva`} className={buttonVariants({ size: 'lg' })}>
-          <Plus /> Nueva pregunta
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to={`/docente/materia/${subjectId}/banco/importar`} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+            Importar desde Word
+          </Link>
+          <Link to={`/docente/materia/${subjectId}/banco/nueva`} className={buttonVariants({ size: 'lg' })}>
+            <Plus /> Nueva pregunta
+          </Link>
+        </div>
       </header>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
