@@ -1,3 +1,4 @@
+import { Check, ChevronLeft, ChevronRight, Flag, Minus, Timer as TimerIcon } from 'lucide-react'
 import { useState } from 'react'
 import { api, type AttemptView, type ExamSummary } from '@/api'
 import { MathText } from '@/components/MathText'
@@ -13,9 +14,10 @@ function Timer({ deadline, onExpire }: { deadline: string; onExpire: () => void 
   const remaining = useCountdown(deadline, onExpire)
   return (
     <span
-      className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary tabular-nums"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-ei-button border bg-card px-3 py-2 text-base font-semibold tabular-nums"
       role="timer"
     >
+      <TimerIcon aria-hidden className="size-4 text-primary" />
       {formatRemaining(remaining)}
     </span>
   )
@@ -54,36 +56,36 @@ export function TakeExam({
 
   const answeredCount = questions.filter((q) => q.id in answers).length
   const header = (
-    <div className="rounded-[1.5rem] border bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">{exam.title}</p>
-          <h1 className="text-xl font-bold">
-            {finishing ? '¿Enviar el examen?' : `Pregunta ${index + 1} de ${questions.length}`}
-          </h1>
-        </div>
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3">
+      <div>
+        <p className="text-sm wrap-anywhere text-muted-foreground">{exam.title}</p>
+        <h1 className="ei-section-title" aria-live="polite">
+          {finishing ? '¿Enviar el examen?' : `Pregunta ${index + 1} de ${questions.length}`}
+        </h1>
+      </div>
+      <div className="justify-self-end">
         <Timer deadline={attempt.deadline} onExpire={onExpire} />
       </div>
       {!finishing && (
-        <>
+        <div className="col-span-2">
           <div
             role="progressbar"
             aria-label="Preguntas respondidas"
             aria-valuemin={0}
             aria-valuemax={questions.length}
             aria-valuenow={answeredCount}
-            className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
+            className="h-(--ei-progress-height) overflow-hidden rounded-full bg-border"
           >
             <div
               className="h-full bg-primary"
               style={{ width: `${(answeredCount / questions.length) * 100}%` }}
             />
           </div>
-          <div className="mt-1 flex justify-between text-sm text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap justify-between gap-x-2 text-sm text-muted-foreground">
             <span>{plural(answeredCount, 'respondida', 'respondidas')}</span>
             <span>{questions.length - answeredCount} por responder</span>
           </div>
-        </>
+        </div>
       )}
     </div>
   )
@@ -115,21 +117,21 @@ export function TakeExam({
     )
 
     return (
-      <main className="mx-auto flex min-h-svh max-w-2xl flex-col gap-4 p-4">
+      <main className="ei-page flex max-w-2xl flex-col gap-4">
         {header}
-        <section className="grid grid-cols-3 gap-3 text-center">
+        <section className="ei-card grid grid-cols-3 gap-2 text-center">
           {[
             [answeredCount, 'respondidas'],
             [blank.length, 'en blanco'],
             [flagged.length, 'a revisar'],
           ].map(([n, label]) => (
-            <div key={label} className="rounded-[1.5rem] border bg-card p-3">
+            <div key={label} className="rounded-ei-option bg-background px-1 py-3">
               <p className="text-2xl font-bold">{n}</p>
               <p className="text-sm text-muted-foreground">{label}</p>
             </div>
           ))}
         </section>
-        <section className="rounded-[1.5rem] border bg-card p-4">
+        <section className="ei-card">
           {blank.length > 0 && (
             <>
               <h2 className="font-semibold">En blanco</h2>
@@ -139,7 +141,7 @@ export function TakeExam({
           {flagged.length > 0 && (
             <>
               <h2 className="mt-4 font-semibold">Marcadas para revisar</h2>
-              {chips(flagged, 'Marcadas para revisar', 'bg-amber-100 text-amber-900')}
+              {chips(flagged, 'Marcadas para revisar', 'bg-ei-warning-soft text-ei-warning-soft-foreground')}
             </>
           )}
           {blank.length === 0 && flagged.length === 0 && (
@@ -165,11 +167,10 @@ export function TakeExam({
   const question = questions[index]
   const isMarked = marked.includes(question.id)
 
-
-  const navigator = (
-    <aside className="hidden rounded-[1.5rem] border bg-card p-5 lg:block">
+  const questionMap = (
+    <aside className="ei-card hidden min-[801px]:block">
       <h2 className="text-lg font-bold">Preguntas</h2>
-      <ul className="mt-3 grid grid-cols-5 gap-2">
+      <ul className="mt-3 grid grid-cols-4 gap-2">
         {questions.map((q, i) => {
           const current = i === index
           const flagged = marked.includes(q.id)
@@ -179,36 +180,42 @@ export function TakeExam({
               <button
                 type="button"
                 aria-label={`Ir a la pregunta ${i + 1}`}
+                aria-describedby={`question-map-state-${i}`}
                 aria-current={current ? 'step' : undefined}
                 onClick={() => setIndex(i)}
                 className={cn(
-                  'h-12 w-full rounded-[0.75rem] border font-semibold tabular-nums',
+                  'relative flex h-11 w-full items-center justify-center rounded-ei-button border font-semibold tabular-nums hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   current
-                    ? 'border-slate-900 bg-slate-900 text-white'
+                    ? 'border-ei-brand bg-ei-brand text-white'
                     : flagged
-                      ? 'border-transparent bg-amber-100 text-amber-900'
+                      ? 'border-transparent bg-ei-warning-soft text-ei-warning-soft-foreground'
                       : answered
-                        ? 'border-transparent bg-accent text-primary'
+                        ? 'border-transparent bg-accent text-accent-foreground'
                         : 'bg-card',
                 )}
               >
                 {i + 1}
+                {flagged && <Flag aria-hidden className="absolute top-0.5 right-0.5 size-3" />}
+                {answered && <Check aria-hidden className="absolute right-0.5 bottom-0.5 size-3" />}
               </button>
+              <span id={`question-map-state-${i}`} className="sr-only">
+                {answered ? 'Respondida' : 'En blanco'}{flagged ? ', a revisar' : ''}
+              </span>
             </li>
           )
         })}
       </ul>
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <i className="size-3 rounded bg-accent" />
+          <Check aria-hidden className="size-3.5 text-accent-foreground" />
           Respondida
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="size-3 rounded bg-amber-100" />
+          <Flag aria-hidden className="size-3.5 text-ei-warning-soft-foreground" />
           A revisar
         </span>
         <span className="flex items-center gap-1.5">
-          <i className="size-3 rounded border" />
+          <Minus aria-hidden className="size-3.5" />
           En blanco
         </span>
       </p>
@@ -216,27 +223,27 @@ export function TakeExam({
   )
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-5xl flex-col gap-4 p-4">
+    <main className="ei-page flex max-w-5xl flex-col gap-4">
       {header}
-      <div className="flex flex-1 flex-col gap-4 lg:grid lg:grid-cols-[1fr_20rem] lg:items-start">
-        <div className="flex flex-1 flex-col gap-4 lg:min-h-[calc(100svh-12rem)]">
-          <section className="rounded-[1.5rem] border bg-card p-4">
+      <div className="ei-exam-grid">
+        <section className="ei-card flex min-w-0 flex-col gap-4">
+          <div>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">{question.topic}</Badge>
               <Badge variant="secondary">{kindLabel[question.kind]}</Badge>
             </div>
-            <MathText text={question.text} className="mt-3 block text-lg" />
-          </section>
+            <div className="ei-question-title mt-2">
+              <MathText text={question.text} className="ei-math-content block" />
+            </div>
+          </div>
           <div role="radiogroup" aria-label="Opciones" className="flex flex-col gap-2">
             {question.options.map((option) => {
               const selected = answers[question.id] === option.id
               return (
                 <label
                   key={option.id}
-                  className={cn(
-                    'flex cursor-pointer items-center gap-3 rounded-[1rem] border-2 bg-card p-3 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
-                    selected && 'border-primary bg-primary/5',
-                  )}
+                  data-selected={selected}
+                  className="ei-option cursor-pointer gap-2 px-2.5 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring sm:gap-3 sm:px-4"
                 >
                   <input
                     type="radio"
@@ -248,41 +255,52 @@ export function TakeExam({
                   <span
                     aria-hidden
                     className={cn(
-                      'flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-bold',
-                      selected && 'bg-primary text-primary-foreground',
+                      'grid size-8 shrink-0 place-items-center rounded-full font-bold',
+                      selected ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
                     )}
                   >
                     {option.id}
                   </span>
-                  <MathText text={option.text} />
+                  <MathText text={option.text} className="ei-math-content flex-1" />
+                  <span aria-hidden className={cn(
+                    'grid size-5 shrink-0 place-items-center rounded-full border',
+                    selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground',
+                  )}>
+                    {selected && <Check className="size-3.5" />}
+                  </span>
                 </label>
               )
             })}
           </div>
           {error && <p role="alert" className="text-destructive">{error}</p>}
-          <div className="mt-auto flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-t pt-3">
             <Button
               variant="outline"
-              className="h-11"
+              className="h-11 w-full aria-pressed:bg-ei-warning-soft aria-pressed:text-ei-warning-soft-foreground sm:mr-auto sm:w-auto"
               aria-pressed={isMarked}
               onClick={() => run(api.setMarked(attempt.examId, question.id, !isMarked))}
             >
+              <Flag aria-hidden />
               Marcar para revisar
             </Button>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" className="h-12" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-                Anterior
-              </Button>
-              <Button className="h-12" disabled={index === questions.length - 1} onClick={() => setIndex(index + 1)}>
-                Siguiente
-              </Button>
-            </div>
-            <Button variant="link" onClick={() => setFinishing(true)}>
-              Finalizar y enviar
+            <Button variant="secondary" className="h-11 flex-1 sm:flex-none" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+              <ChevronLeft aria-hidden /> Anterior
+            </Button>
+            <Button className="h-11 flex-1 sm:flex-none" disabled={index === questions.length - 1} onClick={() => setIndex(index + 1)}>
+              Siguiente <ChevronRight aria-hidden />
             </Button>
           </div>
+        </section>
+        <div className="space-y-3">
+          {questionMap}
+          <Button
+            variant="secondary"
+            className="w-full"
+            onClick={() => setFinishing(true)}
+          >
+            Finalizar y enviar
+          </Button>
         </div>
-        {navigator}
       </div>
     </main>
   )

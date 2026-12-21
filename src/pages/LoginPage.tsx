@@ -1,3 +1,4 @@
+import { LogIn } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { resetDemoData, testAccounts } from '@/api'
@@ -16,15 +17,19 @@ export default function LoginPage() {
   if (session) return <Navigate to={roleHome[session.role]} replace />
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-      <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
-        <h1 className="text-2xl font-bold">{productName}</h1>
-        <p className="mt-2 text-muted-foreground">
-          Entrá con el email con el que te inscribió tu docente.
-        </p>
+    <main className="ei-page flex min-h-svh max-w-md items-center">
+      <section className="w-full ei-card text-center">
+        <span aria-hidden className="ei-brand-mark mx-auto mb-4">
+          {productName.split(' ').filter((word) => word.length > 2).slice(0, 2).map((word) => word[0].toUpperCase()).join('')}
+        </span>
+        <h1 className="ei-page-title">{productName}</h1>
         <Button className="mt-6 h-12 w-full" onClick={() => setPicking(true)}>
+          <LogIn aria-hidden />
           Continuar con Google
         </Button>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Si sos alumno, usá el email con el que te inscribió tu docente.
+        </p>
         {picking && (
           <div className="mt-6 text-left">
             <p className="mb-2 text-sm text-muted-foreground">

@@ -25,4 +25,11 @@ describe('MathText', () => {
     const { container } = render(<MathText text={'Mal escrita: $\\frac{1$'} />)
     expect(container).toHaveTextContent('Mal escrita')
   })
+
+  it('shows an empty slot of the formula editor as a box, not as a red error', () => {
+    // MathLive writes the slots the teacher has not filled yet as \placeholder{}.
+    const { container } = render(<MathText text={'$\\sqrt{\\placeholder{}}$ y $\\frac{\\placeholder[a]{}}{2}$'} />)
+    expect(container.querySelector('.katex-error')).toBeNull()
+    expect(container).not.toHaveTextContent('placeholder')
+  })
 })

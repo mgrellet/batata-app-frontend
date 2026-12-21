@@ -176,17 +176,17 @@ describe('shuffle', () => {
 })
 
 describe('the bank knows about the exams', () => {
-  it('lists drafts as users of a question, and locks only after Play', async () => {
+  it('lists drafts as users of a question, and marks it as started only after Play', async () => {
     const jose = await as(JOSE)
     const draft = await jose.saveExam('matematica', input(), { ready: false })
     const q7 = await jose.getBankQuestion('matematica', 'q7')
     expect(q7.usedIn).toContain('Examen 2 · 2.º parcial')
-    expect(q7.locked).toBe(false)
+    expect(q7.startedIn).toEqual([])
 
     await jose.saveExam('matematica', input(), { examId: draft.id, ready: true })
-    expect((await jose.getBankQuestion('matematica', 'q7')).locked).toBe(false)
+    expect((await jose.getBankQuestion('matematica', 'q7')).startedIn).toEqual([])
     await jose.closeExam('mat-examen-1')
     await jose.playExam(draft.id)
-    expect((await jose.getBankQuestion('matematica', 'q7')).locked).toBe(true)
+    expect((await jose.getBankQuestion('matematica', 'q7')).startedIn).toEqual(['Examen 2 · 2.º parcial'])
   })
 })

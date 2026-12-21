@@ -72,7 +72,7 @@ describe('creating a question', () => {
     const before = (await jose.listBankQuestions('matematica')).length
     const saved = await jose.saveBankQuestion('matematica', valid())
 
-    expect(saved).toMatchObject({ validated: true, correct: 'a', usedIn: [], locked: false })
+    expect(saved).toMatchObject({ validated: true, correct: 'a', usedIn: [], startedIn: [] })
     expect((await jose.listBankQuestions('matematica')).length).toBe(before + 1)
 
     const reloaded = createLocalApi(localStorage, () => clock)
@@ -110,24 +110,63 @@ describe('editing a question', () => {
     expect((await jose.getBankQuestion('matematica', unused.id)).text).toBe('Texto nuevo')
   })
 
-  it('refuses a question of a live exam', async () => {
+  it('allows editing a question of an exam that already started, and the bank shows the change', async () => {
     const jose = await as(JOSE)
-    const q1 = await jose.getBankQuestion('matematica', 'q1')
-    expect(q1.locked).toBe(true)
-    await expect(jose.saveBankQuestion('matematica', valid(), 'q1')).rejects.toThrow('question-locked')
+    expect((await jose.getBankQuestion('matematica', 'q1')).startedIn).toEqual(['Examen 1 · 1.er parcial'])
+    await jose.saveBankQuestion('matematica', valid({ text: 'Texto distinto' }), 'q1')
+    expect((await jose.getBankQuestion('matematica', 'q1')).text).toBe('Texto distinto')
   })
 
-  it('refuses a question of a closed or published exam', async () => {
+  it('does not change the exam that already started: it keeps the question as it was', async () => {
     const jose = await as(JOSE)
+    const original = seed.bank.find((q) => q.subjectId === 'matematica' && q.id === 'q1')!
+    await jose.saveBankQuestion('matematica', valid({ text: 'Texto distinto', correct: 'e' }), 'q1')
+
+    const attempt = await (await as(SANTIAGO)).startAttempt('mat-examen-1')
+    const q1 = attempt.questions.find((q) => q.id === 'q1')!
+    expect(q1.text).toBe(original.text)
+    expect(q1.options.map((o) => o.text)).toEqual(original.options.map((o) => o.text))
+  })
+
+  it('grades and reviews a started exam with the version that was given, not the edited one', async () => {
+    const jose = await as(JOSE)
+    const original = seed.bank.find((q) => q.subjectId === 'matematica' && q.id === 'q1')!
+    const santiago = await as(SANTIAGO)
+    const attempt = await santiago.startAttempt('mat-examen-1')
+    await santiago.saveAnswer('mat-examen-1', 'q1', original.correct)
+    await santiago.submitAttempt('mat-examen-1')
+
+    await as(JOSE) // the session is shared: sign the teacher back in
+    await jose.saveBankQuestion('matematica', valid({ text: 'Texto distinto', correct: 'e' }), 'q1')
     await jose.closeExam('mat-examen-1')
-    await expect(jose.saveBankQuestion('matematica', valid(), 'q1')).rejects.toThrow('question-locked')
     await jose.publishExam('mat-examen-1')
-    await expect(jose.saveBankQuestion('matematica', valid(), 'q1')).rejects.toThrow('question-locked')
+
+    const result = await (await as(SANTIAGO)).getResult('mat-examen-1')
+    const item = result.items.find((i) => i.question.id === 'q1')!
+    expect(attempt.questions.length).toBe(result.total)
+    expect(item).toMatchObject({ correct: original.correct, isCorrect: true, explanation: original.explanation })
+    expect(item.question.text).toBe(original.text)
+  })
+
+  it('freezes an exam built in the builder at the moment of Play', async () => {
+    const jose = await as(JOSE)
+    const exam = await jose.saveExam(
+      'matematica',
+      { title: 'Mío', instance: '1.er parcial', durationMinutes: 30, quantity: 1, shuffle: false, questionIds: ['q7'] },
+      { ready: true },
+    )
+    await jose.closeExam('mat-examen-1')
+    const before = (await jose.getBankQuestion('matematica', 'q7')).text
+    await jose.playExam(exam.id)
+    await jose.saveBankQuestion('matematica', valid({ text: 'Cambiada después del play' }), 'q7')
+
+    expect((await (await as(SANTIAGO)).startAttempt(exam.id)).questions[0].text).toBe(before)
+    expect((await (await as(JOSE)).getBankQuestion('matematica', 'q7')).text).toBe('Cambiada después del play')
   })
 
   it('allows a question of an exam that is still ready, and the exam shows the new text', async () => {
     const jose = await as(JOSE) // teacher of Física too
-    expect((await jose.getBankQuestion('fisica', 'q1')).locked).toBe(false)
+    expect((await jose.getBankQuestion('fisica', 'q1')).startedIn).toEqual([])
     await jose.saveBankQuestion('fisica', valid({ text: 'Texto editado', topic: 'T1 · Cinemática' }), 'q1')
 
     await jose.playExam('fis-examen-1')

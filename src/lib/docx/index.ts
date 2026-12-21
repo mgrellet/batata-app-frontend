@@ -42,7 +42,21 @@ function readParagraph(p: Element): Paragraph {
         for (const ch of text) out.units.push({ s: ch === '$' ? '\\$' : ch, bold, underline, formula: false })
       } else if (c.tagName === 'm:oMath' || c.tagName === 'm:oMathPara') {
         const latex = ommlToLatex(c, () => (out.unsupported = true))
-        if (latex) out.units.push({ s: `$${latex}$`, bold: null, underline: false, formula: true })
+        if (latex) {
+          // A mixed number typed as plain digits right before a fraction ("3" + 17/111) is one formula.
+          let lead = ''
+          if (latex.startsWith('\\frac')) {
+            const digits: Unit[] = []
+            for (let i = out.units.length - 1; i >= 0; i--) {
+              const u = out.units[i]
+              if (u.formula || u.underline || !/^\d$/.test(u.s)) break
+              digits.unshift(u)
+            }
+            out.units.length -= digits.length
+            lead = digits.map((u) => u.s).join('')
+          }
+          out.units.push({ s: `$${lead}${latex}$`, bold: null, underline: false, formula: true })
+        }
       } else walk(c)
     }
   }

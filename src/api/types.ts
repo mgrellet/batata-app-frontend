@@ -86,8 +86,8 @@ export interface BankQuestion extends BankQuestionInput {
   validated: boolean
   /** Titles of the exams that use it. */
   usedIn: string[]
-  /** An exam that is not ready uses it, so it cannot change any more. */
-  locked: boolean
+  /** Titles of the exams that use it and already started. They keep the version they started with. */
+  startedIn: string[]
 }
 
 export interface BankCatalog {
@@ -125,6 +125,38 @@ export interface RosterEntry {
   score: number | null
 }
 
+/** One enrolled student in the standings of a closed exam. `score` is null if they never took it. */
+export interface StandingsEntry {
+  email: string
+  name: string
+  status: RosterStatus
+  /** Percentage of correct answers; null if the student did not take the exam. */
+  score: number | null
+  correctCount: number
+  total: number
+}
+
+export interface ExamStandings {
+  exam: ExamSummary
+  /** Every student enrolled in the subject of the exam, in no particular order. */
+  students: StandingsEntry[]
+}
+
+/** How one question of a closed exam went: right answers over the students who took the exam. */
+export interface QuestionStat {
+  questionId: string
+  /** Position in the exam's own order, from 1. */
+  number: number
+  topic: string
+  correctCount: number
+  attempts: number
+}
+
+export interface QuestionStats {
+  exam: ExamSummary
+  questions: QuestionStat[]
+}
+
 /** One question of a published result: what the student chose, and what the teacher marked as right. */
 export interface ReviewItem {
   question: StudentQuestion
@@ -154,7 +186,7 @@ export interface LiveBoard {
 /**
  * The only door screens use to get data. A real HTTP client implements the same interface.
  * Methods reject with an Error whose message is a stable code: 'forbidden', 'exam-not-found',
- * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer', 'question-not-found', 'question-locked', 'invalid-question', 'invalid-exam', 'exam-incomplete', 'question-not-validated', 'exam-not-editable', 'exam-not-ready'.
+ * 'exam-not-live', 'exam-closed', 'exam-not-closed', 'not-published', 'no-attempt', 'invalid-answer', 'question-not-found', 'invalid-question', 'invalid-exam', 'exam-incomplete', 'question-not-validated', 'exam-not-editable', 'exam-not-ready'.
  */
 export interface Api {
   signIn(email: string): Promise<Session>
@@ -187,6 +219,10 @@ export interface Api {
   saveBankQuestion(subjectId: string, input: BankQuestionInput, questionId?: string): Promise<BankQuestion>
   /** Teacher: the exam and where each enrolled student stands. */
   getLiveBoard(examId: string): Promise<LiveBoard>
+  /** Teacher: every enrolled student's grade in a closed or published exam. Rejects with 'exam-not-closed' before that. */
+  getExamStandings(examId: string): Promise<ExamStandings>
+  /** Teacher: how each question of a closed or published exam went. Same rules as `getExamStandings`. */
+  getExamQuestionStats(examId: string): Promise<QuestionStats>
 
   /** Student: "I opened the exam screen". Shows them in the room to the teacher; safe to call repeatedly. */
   enterRoom(examId: string): Promise<void>

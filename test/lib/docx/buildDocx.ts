@@ -83,3 +83,8 @@ export function buildDocx(paragraphs: string[], stored = false): ArrayBuffer {
     `<w:document xmlns:w="${W}" xmlns:m="${M}"><w:body>${paragraphs.join('')}</w:body></w:document>`
   return zip({ '[Content_Types].xml': '<Types/>', 'word/document.xml': xml }, stored)
 }
+
+/** A .docx whose word/document.xml is the given raw XML (for Word-shaped fixtures with their own namespaces). */
+export function buildDocxFromXml(documentXml: string): ArrayBuffer {
+  return zip({ '[Content_Types].xml': '<Types/>', 'word/document.xml': documentXml })
+}

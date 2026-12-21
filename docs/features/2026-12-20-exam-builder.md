@@ -11,7 +11,7 @@ A teacher builds an Exam from the validated Questions of the bank: name, Instanc
 4. A draft or ready Exam can be edited until Play. After Play (live, closed, published) it cannot.
 5. A draft is invisible to students and cannot be played; a ready Exam works as the seeded ones do (room, Play, attempt, Close, Publish, grades) with exactly the chosen Questions.
 6. With shuffle off every student gets the Questions in the Exam's order; with shuffle on, each student their own stable order (as today).
-7. The bank shows which Exams use each Question (drafts included); a Question is locked only once an Exam that uses it has been played.
+7. The bank shows which Exams use each Question (drafts included); an Exam keeps its own copy of its Questions from Play on (see `CONTEXT.md`, Bank); the bank shows which started Exams used a Question.
 8. The exam list of the Subject shows drafts ("Borrador") with a way to edit them, a button to build a new Exam, and the builder screen follows the mockup (form on the left, Question table with checkboxes, topic filter, counters, "Guardar borrador" and "Dejar listo para iniciar").
 
 ## Rules and edge cases

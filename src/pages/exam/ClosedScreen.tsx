@@ -1,3 +1,5 @@
+import { Check, Timer } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Link } from 'react-router'
 import type { AttemptStatus } from '@/api'
 import { buttonVariants } from '@/components/ui/button'
@@ -20,10 +22,19 @@ export function ClosedScreen({
   status: Exclude<AttemptStatus, 'in-progress'>
   closedByTeacher?: boolean
 }) {
+  const timedOut = status === 'timed-out'
+  const Icon = timedOut ? Timer : Check
+
   return (
-    <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-      <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
-        <h1 className="text-2xl font-bold">{copy[status].title}</h1>
+    <main className="ei-page flex min-h-svh max-w-md items-center">
+      <section className="w-full ei-card text-center">
+        <span className={cn(
+          'mx-auto mb-4 grid size-12 place-items-center rounded-full',
+          timedOut ? 'bg-ei-warning-soft text-ei-warning-soft-foreground' : 'bg-ei-success-soft text-ei-success-soft-foreground',
+        )}>
+          <Icon aria-hidden className="size-6" />
+        </span>
+        <h1 className="ei-page-title">{copy[status].title}</h1>
         <p className="mt-3 text-muted-foreground">{copy[status].body}</p>
         {closedByTeacher && (
           <p role="status" className="mt-3 font-semibold">

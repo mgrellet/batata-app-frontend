@@ -16,8 +16,8 @@ interface Loaded {
 
 function Message({ title, body }: { title: string; body: string }) {
   return (
-    <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-      <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
+    <main className="ei-page flex min-h-svh max-w-md items-center">
+      <section className="w-full ei-card text-center">
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="mt-3 text-muted-foreground">{body}</p>
         <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>
@@ -115,7 +115,7 @@ export default function ExamPage() {
   if (denied) {
     return <Message title="No tenés acceso a este examen" body="Pedile ayuda a tu docente si creés que es un error." />
   }
-  if (!loaded) return null
+  if (!loaded) return <main className="ei-page"><p role="status">Cargando el examen…</p></main>
 
   const { exam, attempt } = loaded
   if (exam.status === 'published') return <Navigate to={`/alumno/examen/${examId}/nota`} replace />

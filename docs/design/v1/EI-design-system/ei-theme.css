@@ -1,0 +1,289 @@
+/* EI Evaluaciones — Tema claro · Tailwind CSS 4 + shadcn
+   Importar desde el CSS principal después de @import "tailwindcss";
+   Conservar los imports y estilos propios de la aplicación.
+   Sustituir las definiciones :root duplicadas o dejar este tema al final.
+*/
+:root {
+  color-scheme: light;
+
+  /* shadcn: tokens semánticos */
+  --background: #F6F7FB;
+  --foreground: #202338;
+  --card: #FFFFFF;
+  --card-foreground: #202338;
+  --popover: #FFFFFF;
+  --popover-foreground: #202338;
+  --primary: #6256D9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEEBFF;
+  --secondary-foreground: #5246BF;
+  --muted: #F1F1F7;
+  --muted-foreground: #6E7288;
+  --accent: #EEEBFF;
+  --accent-foreground: #5246BF;
+  --destructive: #B33243;
+  --destructive-foreground: #FFFFFF;
+  --border: #E3E5EF;
+  --input: #E3E5EF;
+  --ring: #6256D9;
+  --radius: 0.5625rem; /* 9px: botones */
+  --chart-1: #6256D9;
+  --chart-2: #16845B;
+  --chart-3: #A65A08;
+  --chart-4: #8275EA;
+  --chart-5: #386BB0;
+
+  /* Sidebar */
+  --sidebar: #272554;
+  --sidebar-foreground: #E5E2FF;
+  --sidebar-primary: #C5ED65;
+  --sidebar-primary-foreground: #272554;
+  --sidebar-accent: #403D6C;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #444169;
+  --sidebar-ring: #C5ED65;
+  --sidebar-width: 15.25rem; /* 244px */
+  --sidebar-width-icon: 4.5rem;
+  --sidebar-width-mobile: 15.3125rem;
+
+  /* EI: estados y gamificación */
+  --ei-brand: #272554;
+  --ei-selected: #EEEBFF;
+  --ei-primary-hover: #5146C1;
+  --ei-lime: #C5ED65;
+  --ei-lime-foreground: #272554;
+  --ei-lime-soft: #EAF7C7;
+  --ei-lime-soft-foreground: #4B6416;
+  --ei-success: #16845B;
+  --ei-success-soft: #E5F7ED;
+  --ei-success-soft-foreground: #167755;
+  --ei-warning: #A65A08;
+  --ei-warning-soft: #FFF1DC;
+  --ei-warning-soft-foreground: #98530C;
+  --ei-danger-soft: #FFEBED;
+  --ei-danger-soft-foreground: #B33243;
+  --ei-info: #386BB0;
+  --ei-info-soft: #E9F2FF;
+
+  /* EI: tipografía, layout y dimensiones de la maqueta */
+  --ei-font: "Geist Variable", Geist, Inter, system-ui, sans-serif;
+  --ei-font-base: 0.9375rem; /* 15px */
+  --ei-font-page-title: 1.8125rem; /* 29px */
+  --ei-font-section-title: 1.125rem; /* 18px */
+  --ei-font-question: 1.5625rem; /* 25px */
+  --ei-font-meta: 0.8125rem; /* 13px */
+  --ei-card-radius: 0.9375rem; /* 15px */
+  --ei-button-radius: 0.5625rem; /* 9px */
+  --ei-input-radius: 0.5rem; /* 8px */
+  --ei-option-radius: 0.6875rem; /* 11px */
+  --ei-card-padding: 1.3125rem; /* 21px */
+  --ei-page-padding: 2rem; /* 32px */
+  --ei-grid-gap: 1.125rem; /* 18px */
+  --ei-header-height: 4.6875rem; /* 75px */
+  --ei-control-height: 2.625rem; /* 42px */
+  --ei-option-height: 3.875rem; /* 62px */
+  --ei-progress-height: 0.5rem;
+  --ei-content-width: 93.75rem; /* 1500px */
+  --ei-question-map-width: 16.875rem; /* 270px */
+  --ei-shadow-card: 0 2px 5px #27255404;
+  --ei-shadow-lime: 0 3px 0 #A4CC44;
+  --ei-transition: 150ms ease;
+}
+
+/* Mapeo semántico para utilidades Tailwind 4.
+   Si ya existe un @theme inline, se puede integrar con este. */
+@theme inline {
+  --font-sans: var(--ei-font);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-ei-brand: var(--ei-brand);
+  --color-ei-selected: var(--ei-selected);
+  --color-ei-primary-hover: var(--ei-primary-hover);
+  --color-ei-lime: var(--ei-lime);
+  --color-ei-lime-foreground: var(--ei-lime-foreground);
+  --color-ei-lime-soft: var(--ei-lime-soft);
+  --color-ei-lime-soft-foreground: var(--ei-lime-soft-foreground);
+  --color-ei-success: var(--ei-success);
+  --color-ei-success-soft: var(--ei-success-soft);
+  --color-ei-success-soft-foreground: var(--ei-success-soft-foreground);
+  --color-ei-warning: var(--ei-warning);
+  --color-ei-warning-soft: var(--ei-warning-soft);
+  --color-ei-warning-soft-foreground: var(--ei-warning-soft-foreground);
+  --color-ei-danger-soft: var(--ei-danger-soft);
+  --color-ei-danger-soft-foreground: var(--ei-danger-soft-foreground);
+  --color-ei-info: var(--ei-info);
+  --color-ei-info-soft: var(--ei-info-soft);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--ei-input-radius);
+  --radius-lg: var(--ei-button-radius);
+  --radius-xl: var(--ei-option-radius);
+  --radius-2xl: var(--ei-card-radius);
+  --radius-ei-card: var(--ei-card-radius);
+  --radius-ei-button: var(--ei-button-radius);
+  --radius-ei-option: var(--ei-option-radius);
+  --shadow-ei-card: var(--ei-shadow-card);
+  --shadow-ei-lime: var(--ei-shadow-lime);
+}
+
+/* Solo clases prefijadas: no sobrescriben .card, .btn, .grid, etc. */
+@layer components {
+  .ei-page {
+    max-width: var(--ei-content-width);
+    margin-inline: auto;
+    padding: 1.875rem var(--ei-page-padding) 2.625rem;
+    font-size: var(--ei-font-base);
+    line-height: 1.5;
+  }
+  .ei-page-title {
+    font-size: var(--ei-font-page-title);
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+  .ei-section-title {
+    font-size: var(--ei-font-section-title);
+    font-weight: 650;
+    letter-spacing: -0.4px;
+  }
+  .ei-card {
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: var(--ei-card-radius);
+    padding: var(--ei-card-padding);
+    box-shadow: var(--ei-shadow-card);
+  }
+  .ei-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--ei-grid-gap);
+  }
+  .ei-control {
+    min-height: var(--ei-control-height);
+    border-radius: var(--ei-button-radius);
+    font-size: 0.875rem;
+    font-weight: 650;
+    transition: background-color var(--ei-transition), border-color var(--ei-transition);
+  }
+  .ei-exam-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ei-question-map-width);
+    align-items: start;
+    gap: var(--ei-grid-gap);
+  }
+  .ei-question-title {
+    font-size: var(--ei-font-question);
+    line-height: 1.35;
+    letter-spacing: -0.4px;
+    font-weight: 650;
+  }
+  .ei-option {
+    display: flex;
+    align-items: center;
+    gap: 0.8125rem;
+    min-height: var(--ei-option-height);
+    padding: 0.9375rem;
+    width: 100%;
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--ei-option-radius);
+    text-align: start;
+    transition: background-color var(--ei-transition), border-color var(--ei-transition);
+  }
+  .ei-option:hover:not(:disabled) {
+    background: #F8F7FF;
+    border-color: #BDB4FF;
+  }
+  .ei-option:is([data-state="checked"], [aria-checked="true"], [aria-pressed="true"], [data-selected="true"]) {
+    background: var(--ei-selected);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .ei-option:focus-visible {
+    outline: 3px solid #A99CFB;
+    outline-offset: 2px;
+  }
+  .ei-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .ei-table-scroll table {
+    width: 100%;
+    white-space: nowrap;
+  }
+  .ei-table-scroll th {
+    background: #F8F8FC;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    padding: 0.75rem 1.25rem;
+  }
+  .ei-table-scroll td {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 1120px) {
+    .ei-page {
+      --ei-page-padding: 1.4375rem;
+      --ei-question-map-width: 13.75rem;
+      padding-block-start: 1.5625rem;
+    }
+    .ei-metrics-grid {
+      gap: 0.625rem;
+    }
+  }
+  @media (max-width: 800px) {
+    .ei-page {
+      --ei-page-padding: 1rem;
+      --ei-card-padding: 1.0625rem;
+      --ei-font-page-title: 1.5625rem;
+      --ei-font-question: 1.375rem;
+      --ei-header-height: 3.875rem;
+      padding-block: 1.375rem 2.1875rem;
+    }
+    .ei-metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ei-exam-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ei-table-scroll th,
+    .ei-table-scroll td {
+      padding-inline: 0.9375rem;
+    }
+  }
+}
