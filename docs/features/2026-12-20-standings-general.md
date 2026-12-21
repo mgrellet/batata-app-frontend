@@ -11,7 +11,7 @@ Slice 2 of the standings (first slice: `2026-12-20-standings-by-exam.md`). The t
 4. A missed Exam is not a zero: it is left out of that student's average. A student who took none is listed last as "No rindió", without position or Level.
 5. Ties share a position and are ordered by name; the level filter works as in the per-exam view.
 6. A side panel gives each Exam's average and how many took it.
-7. It fits 390, 768 and 1440 px wide; on a phone each row is a card with name, average and Level.
+7. It fits 390, 768 and 1440 px wide; on a phone each row is a card with name, average and Level. The headers exposed to assistive technology match the cells of each row at every width (the Exam columns are hidden below `md`, header included); an e2e checks it.
 
 ## Rules and edge cases
 - General average = rounded mean of the students' averages. Per-student average = rounded mean of their grades.

@@ -6,7 +6,7 @@ Slice 3 of the standings. After an Exam, the teacher sees which questions and To
 
 ## Acceptance criteria
 1. The per-exam view shows "Preguntas más falladas": up to 5 questions with the lowest share of right answers, as "P{number} · {topic}" and the percentage.
-2. A question that everybody answered right is not listed; if there are none, it says "Ninguna pregunta tuvo errores."
+2. A question that everybody answered right is not listed; if there are none, it says "Ninguna pregunta tuvo errores." If nobody took the Exam it says "Sin datos: nadie rindió este examen." in both panels, never that nothing failed (found in a UX review).
 3. The per-exam view shows "Temas con menos aciertos": each Topic's share of right answers over all its questions, weakest first.
 4. The share is right answers over the students who took the Exam; blank counts as wrong. Students who did not take it count nowhere.
 5. `getExamQuestionStats(examId)` follows the standings rules: `'forbidden'` unless the teacher of the Subject, `'exam-not-closed'` before Close, `'exam-not-found'`.
