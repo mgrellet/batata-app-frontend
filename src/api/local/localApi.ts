@@ -430,6 +430,45 @@ export function createLocalApi(storage: Storage, now: () => number = () => Date.
       return { exam: toSummary(exam, status), students }
     },
 
+    async getExamStandings(examId) {
+      const exam = findExam(examId)
+      requireTeacherOf(exam.subjectId)
+      const status = statusOf(exam)
+      if (!isOver(status)) throw new Error('exam-not-closed')
+      const subject = seed.subjects.find((s) => s.id === exam.subjectId)!
+      const attempts = readAttempts()
+      const students = subject.studentEmails.map((email) => {
+        const attempt = attempts[`${examId}:${email}`]
+        return {
+          email,
+          name: seed.students.find((s) => s.email === email)?.name ?? email,
+          status: attempt ? ('submitted' as const) : ('did-not-take' as const),
+          score: attempt ? scoreOf(attempt, exam) : null,
+          correctCount: attempt ? correctCountOf(attempt, exam) : 0,
+          total: exam.questions.length,
+        }
+      })
+      return { exam: toSummary(exam, status), students }
+    },
+
+    async getExamQuestionStats(examId) {
+      const exam = findExam(examId)
+      requireTeacherOf(exam.subjectId)
+      const status = statusOf(exam)
+      if (!isOver(status)) throw new Error('exam-not-closed')
+      const attempts = Object.values(readAttempts()).filter((a) => a.examId === examId)
+      return {
+        exam: toSummary(exam, status),
+        questions: exam.questions.map((q, i) => ({
+          questionId: q.id,
+          number: i + 1,
+          topic: q.topic,
+          correctCount: attempts.filter((a) => a.answers[q.id] === q.correct).length,
+          attempts: attempts.length,
+        })),
+      }
+    },
+
     async enterRoom(examId) {
       const exam = findExam(examId)
       const student = requireEnrolledStudent(exam.subjectId)
