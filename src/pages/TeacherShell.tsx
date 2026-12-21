@@ -1,4 +1,5 @@
-import { FileText, LayoutGrid, ListChecks, LogOut } from 'lucide-react'
+import { ChartNoAxesColumn, FileText, LayoutGrid, ListChecks, LogOut } from 'lucide-react'
+import { Suspense } from 'react'
 import { Link, matchPath, Outlet, useLocation } from 'react-router'
 import { productName } from '@/config'
 import { cn } from '@/lib/utils'
@@ -24,7 +25,8 @@ export default function TeacherShell() {
     { to: '/docente', label: 'Materias', icon: LayoutGrid, active: pathname === '/docente' },
     ...(subjectPath ? [
       { to: `${subjectPath}/banco`, label: 'Banco de preguntas', icon: ListChecks, active: section === 'banco' },
-      { to: subjectPath, label: 'Exámenes', icon: FileText, active: section !== 'banco' },
+      { to: subjectPath, label: 'Exámenes', icon: FileText, active: section !== 'banco' && section !== 'posiciones' },
+      { to: `${subjectPath}/posiciones`, label: 'Posiciones', icon: ChartNoAxesColumn, active: section === 'posiciones' },
     ] : []),
   ]
 
@@ -65,7 +67,9 @@ export default function TeacherShell() {
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <Outlet />
+        <Suspense fallback={<main className="ei-page"><p role="status">Cargando…</p></main>}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   )

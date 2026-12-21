@@ -269,3 +269,43 @@ test('starting an exam exposes its loading state and disables the action', async
   await page.evaluate(() => document.dispatchEvent(new Event('resume-test-attempt')))
   await expect(page.getByRole('heading', { name: 'Pregunta 1 de 6' })).toBeVisible()
 })
+
+test('standings rank the closed exam and fit the viewport', async ({ page }, info) => {
+  await signInAs(page, JOSE)
+  await page.evaluate(() => {
+    const attempt = (email: string, answers: Record<string, string>) => ({
+      examId: 'mat-examen-1',
+      studentEmail: email,
+      startedAt: 0,
+      status: 'submitted',
+      order: ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'],
+      answers,
+      marked: [],
+    })
+    localStorage.setItem(
+      'app:v1:attempts',
+      JSON.stringify({
+        'mat-examen-1:camila.rojas@example.com': attempt('camila.rojas@example.com', { q1: 'c', q2: 'b', q3: 'b', q4: 'b', q5: 'b', q6: 'b' }),
+        'mat-examen-1:santiago.paz@example.com': attempt('santiago.paz@example.com', { q1: 'c', q2: 'a' }),
+      }),
+    )
+  })
+  await setExamStatus(page, 'mat-examen-1', 'closed')
+  await page.goto('/docente/materia/matematica')
+  await page.getByRole('link', { name: 'Posiciones' }).click()
+  await expect(page.getByRole('heading', { name: 'Posiciones' })).toBeVisible()
+  const first = page.getByRole('row').filter({ hasText: 'Camila Rojas' })
+  await expect(first.getByText('Destacado')).toBeInViewport({ ratio: 1 })
+  const dnt = page.getByRole('row').filter({ hasText: 'Mateo Benítez' })
+  await dnt.scrollIntoViewIfNeeded()
+  await expect(dnt.getByText('No rindió')).toBeInViewport({ ratio: 1 })
+  await capture(page, info.project.name)('38-docente-posiciones')
+  await page.getByRole('button', { name: 'Necesitan apoyo' }).click()
+  await expect(page.getByText('Santiago Paz')).toBeVisible()
+  await expect(page.getByText('Camila Rojas')).toHaveCount(0)
+  await capture(page, info.project.name)('39-docente-posiciones-filtrado')
+  await page.getByRole('button', { name: 'General' }).click()
+  await expect(page.getByRole('heading', { name: 'Ranking general' })).toBeVisible()
+  await expect(page.getByText('Promedio por examen')).toBeVisible()
+  await capture(page, info.project.name)('40-docente-posiciones-general')
+})
