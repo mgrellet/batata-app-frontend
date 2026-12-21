@@ -18,6 +18,8 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - **Exam states**: draft (being built), ready, live (after Play), closed (after Close), published (after Publish). A draft or ready Exam can be edited until Play; after that one way only. Students never see a draft.
 - **Grade** (UI: *nota*): percentage of correct answers over the total number of questions.
 - **Level** (UI: *nivel*): Destacado, En camino or Necesita apoyo, from the average Grade over all closed Exams.
+- **Standings** (UI: *posiciones*): teacher-only view of a closed or published Exam's Grades, ranked from highest to lowest, with each student's Level. Ties share a position (1, 2, 2, 4) and are ordered by name. Students who did not take the Exam are listed last, without position or Level. Aim: see who needs the most help and what to reinforce; not a contest. Students never see standings. (Decided by the human 2026-12-20.)
+- **General standings**: the same view over all closed Exams of a Subject. A student's average is the mean of the Grades of the Exams they took; a missed Exam is not a zero. Their Level comes from that average. (Decided by the assistant 2026-12-20, revisable.)
 - **Did not take** (UI: *no rindió*): enrolled student with no Attempt in a closed Exam. Excluded from averages.
 
 ## Core rules
@@ -32,7 +34,7 @@ Shared language for this project. Use these terms exactly. UI text is Spanish (v
 - The teacher sees every student's Grade as soon as the Exam is closed, before Publish, to decide when to publish.
 - After Publish, the student sees their Grade, the correct answers and the explanations. A student who did not take the Exam sees "no rendiste este examen" and no Grade.
 - Question order is shuffled per student when the Exam says so.
-- Level thresholds (unverified, to be configurable): Destacado >= 70 %, En camino 30 % to < 70 %, Necesita apoyo < 30 %.
+- Level thresholds (unverified, revisable; fixed constants for now, configurable only if the client asks): Destacado >= 70 %, En camino 30 % to < 70 %, Necesita apoyo < 30 %.
 - Topics are released to students manually by the teacher; students only see released Topics. Automatic release is a later phase.
 - Word import: no Question enters the bank without the teacher validating it.
 
