@@ -69,6 +69,7 @@ export default function StandingsPage() {
   const standings = current && 'standings' in current ? buildStandings(current.standings.students) : null
   const rows = standings ? filterByLevel(standings.ranked, level) : []
   const { summary } = standings ?? {}
+  const hasQuestionData = current && 'questions' in current && current.questions.questions.some((q) => q.attempts > 0)
   const failedQuestions = current && 'questions' in current ? weakestQuestions(current.questions.questions, 5) : []
   const failedTopics = current && 'questions' in current ? weakestTopics(current.questions.questions) : []
 
@@ -187,7 +188,9 @@ export default function StandingsPage() {
               <section aria-labelledby="failed-title" className="ei-card">
                 <h2 id="failed-title" className="ei-section-title">Preguntas más falladas</h2>
                 <p className="mt-1 text-muted-foreground">Las que menos aciertos tuvieron.</p>
-                {failedQuestions.length === 0 ? (
+                {!hasQuestionData ? (
+                  <p className="mt-4 text-muted-foreground">Sin datos: nadie rindió este examen.</p>
+                ) : failedQuestions.length === 0 ? (
                   <p className="mt-4 text-muted-foreground">Ninguna pregunta tuvo errores.</p>
                 ) : (
                   <ul className="mt-4 divide-y">
@@ -202,6 +205,7 @@ export default function StandingsPage() {
               </section>
               <section aria-labelledby="topics-title" className="ei-card">
                 <h2 id="topics-title" className="ei-section-title">Temas con menos aciertos</h2>
+                {!hasQuestionData && <p className="mt-4 text-muted-foreground">Sin datos: nadie rindió este examen.</p>}
                 <ul className="mt-4 divide-y">
                   {failedTopics.map((t) => (
                     <li key={t.topic} className="flex items-baseline justify-between gap-3 py-2">

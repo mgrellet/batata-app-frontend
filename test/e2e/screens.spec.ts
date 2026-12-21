@@ -307,5 +307,30 @@ test('standings rank the closed exam and fit the viewport', async ({ page }, inf
   await page.getByRole('button', { name: 'General' }).click()
   await expect(page.getByRole('heading', { name: 'Ranking general' })).toBeVisible()
   await expect(page.getByText('Promedio por examen')).toBeVisible()
+  // The table exposed to assistive technology has as many headers as cells in each row, at every width.
+  const headers = await page.getByRole('columnheader').count()
+  expect(headers).toBeGreaterThan(0)
+  for (const row of await page.getByRole('row').filter({ has: page.getByRole('cell') }).all()) {
+    await expect(row.getByRole('cell')).toHaveCount(headers)
+  }
   await capture(page, info.project.name)('40-docente-posiciones-general')
+})
+
+test('a screen that is slow to download shows "Cargando…" and keeps the teacher menu', async ({ page }, info) => {
+  let release!: () => void
+  const released = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/src/pages/StandingsPage.tsx*', async (route) => {
+    await released
+    await route.continue()
+  })
+  await signInAs(page, JOSE)
+  await page.goto('/docente/materia/matematica')
+  await expect(page.getByRole('heading', { name: 'Exámenes' })).toBeVisible()
+  await page.getByRole('link', { name: 'Posiciones' }).click()
+  await expect(page.getByRole('status')).toHaveText('Cargando…')
+  await expect(page.getByRole('link', { name: 'Posiciones' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Exámenes' })).toHaveCount(0)
+  await capture(page, info.project.name)('41-docente-cargando-pantalla')
+  release()
+  await expect(page.getByRole('heading', { name: 'Posiciones' })).toBeVisible()
 })

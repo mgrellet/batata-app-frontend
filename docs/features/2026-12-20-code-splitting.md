@@ -8,7 +8,7 @@ Status: Ready
 1. `npm run build` exits 0 and the app's own chunks no longer trigger the "larger than 500 kB" warning, with `chunkSizeWarningLimit` unchanged. (The formula editor's third-party chunk still does; see Rules.)
 2. The login screen loads a much smaller entry chunk than today's (aimed under 300 kB and under 100 kB gzip); the numbers before and after are recorded below.
 3. Student screens, teacher screens and each of them load on demand; nobody downloads the other role's code up front.
-4. While a screen loads, the user sees "Cargando…" (a `role="status"`), and inside the teacher area the navigation stays in place.
+4. While a screen loads, the user sees "Cargando…" (a `role="status"`), and inside the teacher area the navigation stays in place. This needs `useTransitions={false}` on `BrowserRouter` (`src/main.tsx`): by default the router wraps navigation in `startTransition`, so React keeps the old screen and the fallback never shows (found in a UX review with a delayed download; an e2e covers it).
 5. No behavior change: routes, redirects and screens are the same; `bash .agents/verify.sh` and the Playwright suite stay green.
 
 ## Rules and edge cases

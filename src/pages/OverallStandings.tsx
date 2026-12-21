@@ -69,7 +69,7 @@ export default function OverallStandings({ exams }: { exams: ExamSummary[] }) {
                     <th scope="col" className="px-3 py-2 font-semibold">Pos.</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Alumno</th>
                     {overall.exams.map((e) => (
-                      <th key={e.id} scope="col" className="px-3 py-2 font-semibold">{e.title}</th>
+                      <th key={e.id} scope="col" className="hidden px-3 py-2 font-semibold md:table-cell">{e.title}</th>
                     ))}
                     <th scope="col" className="px-3 py-2 font-semibold">Promedio</th>
                     <th scope="col" className="px-3 py-2 font-semibold">Nivel</th>

@@ -106,6 +106,26 @@ describe('teacher: standings', () => {
     expect(topics[0].textContent).toMatch(/\d+ %$/)
   })
 
+  it('says there is no data, not that nothing failed, when nobody took the exam', async () => {
+    await api.signIn(JOSE)
+    await api.closeExam(MATH_EXAM)
+    renderAt(PATH)
+    expect(await screen.findByText('Nadie rindió este examen.')).toBeInTheDocument()
+    const questions = screen.getByRole('region', { name: 'Preguntas más falladas' })
+    const topics = screen.getByRole('region', { name: 'Temas con menos aciertos' })
+    expect(within(questions).getByText('Sin datos: nadie rindió este examen.')).toBeInTheDocument()
+    expect(within(topics).getByText('Sin datos: nadie rindió este examen.')).toBeInTheDocument()
+    expect(screen.queryByText('Ninguna pregunta tuvo errores.')).not.toBeInTheDocument()
+  })
+
+  it('still says nothing failed when everybody got every question right', async () => {
+    await take(CAMILA, { q1: 'c', q2: 'b', q3: 'b', q4: 'b', q5: 'b', q6: 'b' })
+    await api.signIn(JOSE)
+    await api.closeExam(MATH_EXAM)
+    renderAt(PATH)
+    expect(await screen.findByText('Ninguna pregunta tuvo errores.')).toBeInTheDocument()
+  })
+
   it('refuses a teacher who does not teach the subject', async () => {
     await runAndClose()
     await api.signIn(LUCIA)
