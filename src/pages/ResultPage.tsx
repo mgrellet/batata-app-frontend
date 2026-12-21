@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, type ExamResult, type ExamSummary, type ReviewItem } from '@/api'
@@ -66,12 +67,12 @@ export default function ResultPage() {
     }
   }, [examId])
 
-  if (state.kind === 'loading') return null
+  if (state.kind === 'loading') return <main className="ei-page"><p role="status">Cargando el resultado…</p></main>
 
   if (state.kind === 'message') {
     return (
-      <main className="mx-auto flex min-h-svh max-w-md items-center p-4">
-        <section className="w-full rounded-[1.5rem] border bg-card p-6 text-center">
+      <main className="ei-page flex min-h-svh max-w-md items-center">
+        <section className="w-full ei-card text-center">
           <h1 className="text-2xl font-bold">{state.title}</h1>
           <p className="mt-3 text-muted-foreground">{state.body}</p>
           <Link to="/alumno" className={buttonVariants({ className: 'mt-6 h-11 w-full' })}>
@@ -98,30 +99,30 @@ export default function ResultPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col gap-4 p-4">
+    <main className="ei-page flex max-w-3xl flex-col gap-4">
       <Link to={`/alumno/materia/${exam.subjectId}`} className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'self-start' })}>
-        Volver a la materia
+        <ArrowLeft aria-hidden /> Volver a la materia
       </Link>
 
-      <section className="rounded-[1.5rem] border bg-card p-6 text-center">
-        <h1 className="text-xl font-bold">Tu nota</h1>
-        <p className="text-sm text-muted-foreground">{exam.title}</p>
-        <p className="mt-2 text-5xl font-bold tabular-nums">{result.score} %</p>
-        <p className="mt-1 text-muted-foreground">
-          {result.correctCount} de {result.total} correctas
-        </p>
+      <section className="ei-card flex flex-wrap items-end justify-between gap-4 border-sidebar bg-sidebar text-sidebar-foreground">
+        <div>
+          <h1 className="ei-page-title text-sidebar-accent-foreground">Tu nota</h1>
+          <p className="mt-1 text-sm wrap-anywhere">{exam.title}</p>
+          <p className="mt-3 text-sm">{result.correctCount} de {result.total} correctas</p>
+        </div>
+        <p className="text-5xl leading-none font-bold tracking-tight text-ei-lime tabular-nums">{result.score} %</p>
       </section>
 
-      <p className="rounded-[1rem] bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
-        Podés ver las correctas porque tu docente publicó la nota
-      </p>
-
+      <div>
+        <h2 className="ei-section-title">Revisión de respuestas</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Podés ver las correctas porque tu docente publicó la nota.</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         {filters.map((f) => (
           <Button
             key={f.id}
             variant={filter === f.id ? 'default' : 'secondary'}
-            className="rounded-full"
+            className="rounded-ei-button"
             aria-pressed={filter === f.id}
             onClick={() => choose(f.id)}
           >
@@ -131,22 +132,22 @@ export default function ResultPage() {
       </div>
 
       {!current ? (
-        <p className="rounded-[1.5rem] border bg-card p-6 text-center text-muted-foreground">
+        <p className="ei-card text-center text-muted-foreground">
           No hay preguntas en esta categoría.
         </p>
       ) : (
         <>
-          <section className="rounded-[1.5rem] border bg-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-bold">
+          <section className="ei-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold">
                 Pregunta {current.number} de {result.total}
-              </h2>
-              <div className="flex gap-2">
+              </h3>
+              <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">{current.item.question.topic}</Badge>
                 <Badge variant="secondary">{kindLabel[current.item.question.kind]}</Badge>
               </div>
             </div>
-            <MathText text={current.item.question.text} className="mt-3 block text-lg" />
+            <MathText text={current.item.question.text} className="ei-math-content ei-question-title mt-3 block" />
           </section>
 
           <ul className="flex flex-col gap-2">
@@ -157,22 +158,22 @@ export default function ResultPage() {
                 <li
                   key={option.id}
                   className={cn(
-                    'flex items-center gap-3 rounded-[1rem] border-2 bg-card p-3',
-                    isRight && 'border-green-700 bg-green-50',
-                    isChosen && !isRight && 'border-red-700 bg-red-50',
+                    'flex min-h-(--ei-option-height) flex-wrap items-center gap-2 rounded-ei-option border bg-card p-3',
+                    isRight && 'border-ei-success bg-ei-success-soft',
+                    isChosen && !isRight && 'border-destructive bg-ei-danger-soft',
                   )}
                 >
                   <span
                     aria-hidden
                     className={cn(
                       'flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-bold',
-                      isRight && 'bg-green-700 text-white',
-                      isChosen && !isRight && 'bg-red-700 text-white',
+                      isRight && 'bg-ei-success-soft-foreground text-white',
+                      isChosen && !isRight && 'bg-destructive text-white',
                     )}
                   >
                     {option.id}
                   </span>
-                  <MathText text={option.text} className="flex-1" />
+                  <MathText text={option.text} className="ei-math-content min-w-16 flex-1" />
                   {isChosen && (
                     <Badge variant={isRight ? 'success' : 'danger'}>Tu respuesta</Badge>
                   )}
@@ -182,10 +183,12 @@ export default function ResultPage() {
             })}
           </ul>
 
-          <p className="rounded-[1rem] bg-amber-100 p-4 text-amber-900">
-            <strong>Explicación. </strong>
-            <MathText text={current.item.explanation} />
-          </p>
+          {current.item.explanation && (
+            <section className="rounded-ei-option bg-accent p-4 text-accent-foreground">
+              <h3 className="font-semibold">Explicación</h3>
+              <MathText text={current.item.explanation} className="ei-math-content mt-1 block" />
+            </section>
+          )}
         </>
       )}
 

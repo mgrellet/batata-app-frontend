@@ -55,13 +55,18 @@ describe('bank list', () => {
     expect(rows()).toHaveLength(1)
     await user.clear(screen.getByRole('searchbox', { name: /buscar por enunciado/i }))
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tema' }), 'T5 · Derivadas')
+    const choose = async (name: string, option: string) => {
+      await user.click(screen.getByRole('combobox', { name }))
+      await user.click(await screen.findByRole('option', { name: option }))
+    }
+
+    await choose('Tema', 'T5 · Derivadas')
     expect(rows()).toHaveLength(3)
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), 'theory')
+    await choose('Tipo', 'Teórica')
     expect(rows()).toHaveLength(1)
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tema' }), '')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo' }), '')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Instancia' }), '2.º parcial')
+    await choose('Tema', 'Tema: todos')
+    await choose('Tipo', 'Tipo: todos')
+    await choose('Instancia', '2.º parcial')
     expect(rows()).toHaveLength(6)
   })
 

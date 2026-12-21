@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, type BankCatalog, type BankQuestion, type QuestionKind } from '@/api'
 import { MathText } from '@/components/MathText'
+import { OptionSelect } from '@/components/OptionSelect'
 import { RichField } from '@/components/RichField'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,8 +13,6 @@ const MIN_OPTIONS = 2
 type Loaded = { subjectName: string; catalog: BankCatalog; question: BankQuestion | null; loadedFor: string }
 type State = { kind: 'loading' } | { kind: 'denied' } | ({ kind: 'ready' } & Loaded)
 
-const fieldClass =
-  'w-full rounded-xl border border-input bg-card px-4 py-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60'
 const labelClass = 'mb-1 block font-semibold'
 
 export default function QuestionEditorPage() {
@@ -48,7 +47,7 @@ export default function QuestionEditorPage() {
   if (state.kind === 'loading' || (state.kind === 'ready' && state.loadedFor !== `${subjectId}:${questionId ?? 'new'}`)) return null
   if (state.kind === 'denied') {
     return (
-      <main className="max-w-4xl p-2">
+      <main className="ei-page">
         <h1 className="text-2xl font-bold">No tenés acceso a esta pregunta</h1>
       </main>
     )
@@ -108,10 +107,10 @@ function Editor({
   const bankPath = `/docente/materia/${subjectId}/banco`
 
   return (
-    <main className="max-w-6xl p-2">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <main className="ei-page">
+      <header className="ei-page-header">
         <div>
-          <h1 className="text-3xl font-bold">{questionId ? 'Editar pregunta' : 'Nueva pregunta'}</h1>
+          <h1 className="ei-page-title">{questionId ? 'Editar pregunta' : 'Nueva pregunta'}</h1>
           <p className="text-muted-foreground">{subjectName}</p>
         </div>
         <div className="flex gap-3">
@@ -125,7 +124,7 @@ function Editor({
       </header>
 
       {problems.length > 0 && (
-        <p role="alert" className="mt-4 rounded-[1rem] bg-red-100 p-4 font-semibold text-red-800">
+        <p role="alert" className="mt-4 rounded-[1rem] bg-ei-danger-soft p-4 font-semibold text-ei-danger-soft-foreground">
           {problems.join(' ')}
         </p>
       )}
@@ -137,8 +136,8 @@ function Editor({
         </p>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_24rem] lg:items-start">
-        <fieldset className="flex flex-col gap-5 rounded-[1.5rem] border bg-card p-6">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        <fieldset className="flex flex-col gap-5 ei-card">
           <div className="grid gap-4 sm:grid-cols-3">
             <label>
               <span className={labelClass}>Tema</span>
@@ -160,14 +159,15 @@ function Editor({
             </label>
             <label>
               <span className={labelClass}>Tipo</span>
-              <select
-                className={`${fieldClass} h-12 py-0`}
+              <OptionSelect
+                label="Tipo"
                 value={kind}
-                onChange={(e) => setKind(e.target.value as QuestionKind)}
-              >
-                <option value="practice">Práctica</option>
-                <option value="theory">Teórica</option>
-              </select>
+                onChange={(v) => setKind(v as QuestionKind)}
+                options={[
+                  { value: 'practice', label: 'Práctica' },
+                  { value: 'theory', label: 'Teórica' },
+                ]}
+              />
             </label>
           </div>
 
@@ -231,7 +231,7 @@ function Editor({
           </div>
         </fieldset>
 
-        <section aria-label="Así la ve el alumno" className="rounded-[1.5rem] border bg-card p-6">
+        <section aria-label="Así la ve el alumno" className="ei-card">
           <h2 className="text-xl font-bold">Así la ve el alumno</h2>
           <p className="text-muted-foreground">Vista previa en el celular</p>
           <div className="mt-4 rounded-[1rem] bg-muted/60 p-4">

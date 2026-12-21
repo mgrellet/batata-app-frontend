@@ -82,7 +82,7 @@ export default function LiveExamPage() {
 
   if (denied) {
     return (
-      <main className="max-w-4xl p-2">
+      <main className="ei-page">
         <h1 className="text-2xl font-bold">No tenés acceso a este examen</h1>
         <Link to="/docente" className={buttonVariants({ variant: 'ghost', className: 'mt-4' })}>
           Volver a mis materias
@@ -90,16 +90,16 @@ export default function LiveExamPage() {
       </main>
     )
   }
-  if (!board) return null
+  if (!board) return <main className="ei-page"><p role="status">Cargando el examen…</p></main>
 
   const { exam, students } = board
   const inRoom = students.filter((s) => s.status !== 'not-entered' && s.status !== 'did-not-take').length
 
   return (
-    <main className="max-w-5xl p-2">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <main className="ei-page">
+      <header className="ei-page-header">
         <div>
-          <h1 className="text-3xl font-bold">{exam.title}</h1>
+          <h1 className="ei-page-title">{exam.title}</h1>
           <p className="text-muted-foreground">
             {subjectName} · {plural(exam.questionCount, 'pregunta', 'preguntas')} · {plural(exam.durationMinutes, 'minuto', 'minutos')}
           </p>
@@ -112,22 +112,17 @@ export default function LiveExamPage() {
         </Link>
       </header>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.2fr]">
-        <section className="flex flex-col items-center gap-3 self-start rounded-[1.5rem] border bg-card p-6 text-center">
+      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        <section className="ei-card flex flex-col items-start gap-3 self-start" aria-label="Estado y acciones del examen">
           {exam.status === 'ready' && (
             <>
               <Badge variant="secondary">Listo para iniciar</Badge>
-              <Button
-                aria-label="Iniciar examen"
-                className="size-24 rounded-full"
-                onClick={() => change(() => api.playExam(examId))}
-              >
-                <Play className="size-10 fill-current" />
-              </Button>
-              <h2 className="text-xl font-bold">Iniciar examen</h2>
               <p className="text-muted-foreground">
                 Al darle play, los alumnos ven el examen habilitado y pueden empezar.
               </p>
+              <Button onClick={() => change(() => api.playExam(examId))}>
+                <Play aria-hidden /> Iniciar examen
+              </Button>
             </>
           )}
           {exam.status === 'live' && (
@@ -190,7 +185,7 @@ export default function LiveExamPage() {
             </>
           )}
           {(exam.status === 'ready' || exam.status === 'live') && (
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex w-full flex-wrap gap-2 border-t pt-3">
               <Badge variant="success">{inRoom} en la sala</Badge>
               <Badge variant="secondary">{students.length} inscriptos</Badge>
             </div>
@@ -202,18 +197,19 @@ export default function LiveExamPage() {
           )}
         </section>
 
-        <section className="rounded-[1.5rem] border bg-card p-6">
-          <h2 className="text-xl font-bold">Alumnos</h2>
+        <section className="ei-card">
+          <h2 className="ei-section-title">Alumnos</h2>
+          {students.length === 0 && <p className="mt-2 text-muted-foreground">Todavía no hay alumnos inscriptos.</p>}
           <ul className="mt-3 divide-y">
             {students.map((student) => (
-              <li key={student.email} className="flex items-center gap-3 py-3">
+              <li key={student.email} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2.5 sm:gap-x-3">
                 <span
                   aria-hidden
-                  className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
                 >
                   {initials(student.name)}
                 </span>
-                <span className="flex-1 font-medium">{student.name}</span>
+                <span className="min-w-24 flex-1 font-medium wrap-anywhere">{student.name}</span>
                 {student.score !== null && (
                   <span className="font-semibold tabular-nums">{student.score} %</span>
                 )}

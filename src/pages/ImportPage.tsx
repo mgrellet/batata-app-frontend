@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api, type BankCatalog, type QuestionKind } from '@/api'
 import { MathText } from '@/components/MathText'
+import { OptionSelect } from '@/components/OptionSelect'
 import { RichField } from '@/components/RichField'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -85,7 +86,7 @@ export default function ImportPage() {
   if (state.kind === 'loading') return null
   if (state.kind === 'denied') {
     return (
-      <main className="max-w-4xl p-2">
+      <main className="ei-page">
         <h1 className="text-2xl font-bold">No tenés acceso a esta materia</h1>
       </main>
     )
@@ -158,10 +159,10 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
   }
 
   return (
-    <main className="max-w-6xl p-2">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <main className="ei-page">
+      <header className="ei-page-header">
         <div>
-          <h1 className="text-3xl font-bold">Importar desde Word</h1>
+          <h1 className="ei-page-title">Importar desde Word</h1>
           <p className="text-muted-foreground">{subjectName}</p>
         </div>
         <Link to={bankPath} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
@@ -170,19 +171,19 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
       </header>
 
       {problem && (
-        <p role="alert" className="mt-4 rounded-[1rem] bg-red-100 p-4 font-semibold text-red-800">
+        <p role="alert" className="mt-4 rounded-[1rem] bg-ei-danger-soft p-4 font-semibold text-ei-danger-soft-foreground">
           {problem}
         </p>
       )}
 
-      <section className="mt-4 rounded-[1.5rem] border bg-card p-5">
+      <section className="mt-4 ei-card">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="grid size-14 place-items-center rounded-[1rem] bg-accent text-primary">
-              <FileText />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-ei-option bg-accent text-primary">
+              <FileText aria-hidden />
             </span>
-            <div>
-              <p className="text-xl font-bold">{fileName ?? 'Todavía no elegiste un archivo'}</p>
+            <div className="min-w-0">
+              <p className="ei-section-title wrap-anywhere">{fileName ?? 'Todavía no elegiste un archivo'}</p>
               <p className="text-muted-foreground">
                 {fileName
                   ? plural(drafts.length, 'pregunta detectada', 'preguntas detectadas')
@@ -240,8 +241,8 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
       </section>
 
       {fileName && drafts.length > 0 && (
-        <div className="mt-4 grid gap-4 lg:grid-cols-[22rem_1fr] lg:items-start">
-          <section className="min-w-0 rounded-[1.5rem] border bg-card p-5">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start">
+          <section className="min-w-0 ei-card">
             <h2 className="text-xl font-bold">Preguntas</h2>
             <ul aria-label="Preguntas detectadas" className="mt-3 flex flex-col gap-1">
               {drafts.map((d) => {
@@ -257,7 +258,7 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
                         setEditing(false)
                       }}
                       className={cn(
-                        'flex w-full items-center justify-between gap-2 rounded-[0.75rem] px-3 py-2.5 text-left font-semibold',
+                        'flex w-full flex-wrap items-center justify-between gap-2 rounded-ei-option px-3 py-2.5 text-left font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         current?.number === d.number && 'bg-accent',
                       )}
                     >
@@ -280,35 +281,35 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
           </section>
 
           {current && (
-            <section className="min-w-0 rounded-[1.5rem] border bg-card p-5">
+            <section className="min-w-0 ei-card">
               <h2 className="text-xl font-bold">
                 Pregunta {current.number}: {current.validated ? 'validada' : 'revisá antes de validar'}
               </h2>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
-                <section aria-label="Original del Word" className="rounded-[1rem] bg-muted/60 p-4">
+                <section aria-label="Original del Word" className="min-w-0 rounded-ei-option bg-muted/60 p-4">
                   <p className="text-sm font-bold tracking-wide text-muted-foreground uppercase">Original del Word</p>
-                  <MathText text={`${current.number}. ${current.original.stem}`} className="mt-2 block whitespace-pre-wrap" />
+                  <MathText text={`${current.number}. ${current.original.stem}`} className="ei-math-content mt-2 block whitespace-pre-wrap" />
                   <ul className="mt-2 flex flex-col gap-1">
                     {current.original.options.map((o) => (
-                      <li key={o.id} className={cn(o.id === current.original.markedCorrect && 'font-bold')}>
+                      <li key={o.id} className={cn('ei-math-content', o.id === current.original.markedCorrect && 'font-bold')}>
                         {o.id}) <MathText text={o.text} />
                       </li>
                     ))}
                   </ul>
                   {current.original.markedCorrect === null && (
-                    <p className="mt-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">
+                    <p className="mt-3 inline-block rounded-full bg-ei-warning-soft px-3 py-1 text-sm font-semibold text-ei-warning-soft-foreground">
                       No se encontró la respuesta marcada
                     </p>
                   )}
                   {current.original.flags.includes('formula-to-review') && (
-                    <p className="mt-3 inline-block rounded-full bg-red-100 px-3 py-1 text-sm font-semibold text-red-800">
+                    <p className="mt-3 inline-block rounded-full bg-ei-danger-soft px-3 py-1 text-sm font-semibold text-ei-danger-soft-foreground">
                       Una fórmula no se pudo leer entera: revisala
                     </p>
                   )}
                 </section>
-                <section aria-label="Cómo la ve el alumno" className="rounded-[1rem] bg-muted/60 p-4">
+                <section aria-label="Cómo la ve el alumno" className="min-w-0 rounded-ei-option bg-muted/60 p-4">
                   <p className="text-sm font-bold tracking-wide text-muted-foreground uppercase">Cómo la ve el alumno</p>
-                  <MathText text={current.text} className="mt-2 block text-lg" />
+                  <MathText text={current.text} className="ei-math-content mt-2 block text-lg" />
                   <ul className="mt-3 flex flex-col gap-2">
                     {current.options.map((text, i) => (
                       <li key={LETTERS[i]} className="flex items-center gap-3">
@@ -316,7 +317,7 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
                           type="radio"
                           name="import-correct"
                           aria-label={`Marcar ${LETTERS[i]} como correcta`}
-                          className="size-5 accent-primary"
+                          className="size-5 shrink-0 accent-primary"
                           checked={current.correct === LETTERS[i]}
                           disabled={current.validated}
                           onChange={() => change(current.number, { correct: LETTERS[i] })}
@@ -324,7 +325,7 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
                         <span aria-hidden className="font-bold">
                           {LETTERS[i]})
                         </span>
-                        <MathText text={text} />
+                        <MathText text={text} className="ei-math-content" />
                       </li>
                     ))}
                   </ul>
@@ -349,17 +350,18 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
                       />
                     </div>
                   ))}
-                  <label className="font-semibold">
-                    Tipo{' '}
-                    <select
-                      className="ml-2 h-10 rounded-xl border border-input bg-card px-3 font-normal"
+                  <div className="max-w-xs">
+                    <p className="mb-1 font-semibold">Tipo</p>
+                    <OptionSelect
+                      label="Tipo"
                       value={current.kind}
-                      onChange={(e) => change(current.number, { kind: e.target.value as QuestionKind })}
-                    >
-                      <option value="practice">Práctica</option>
-                      <option value="theory">Teórica</option>
-                    </select>
-                  </label>
+                      onChange={(v) => change(current.number, { kind: v as QuestionKind })}
+                      options={[
+                        { value: 'practice', label: 'Práctica' },
+                        { value: 'theory', label: 'Teórica' },
+                      ]}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -396,7 +398,7 @@ function Importer({ subjectId, subjectName, catalog }: { subjectId: string; subj
       )}
 
       {fileName && drafts.length > 0 && (
-        <section className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] border bg-card p-5">
+        <section className="mt-4 flex flex-wrap items-center justify-between gap-3 ei-card">
           <p>
             <strong className="text-xl">{plural(validated.length, 'validada', 'validadas')}</strong>
             <span className="text-muted-foreground">
